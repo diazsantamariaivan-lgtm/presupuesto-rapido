@@ -151,6 +151,19 @@
   .sv-acts .b{min-height:38px;padding:6px 12px}
   .sv-det{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:14px}
   .sv-det table input{min-width:0}
+  /* desplegable de materiales */
+  .dd{position:absolute;z-index:60;background:#fff;border:1px solid #d1d5db;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.2);max-height:270px;overflow-y:auto;overscroll-behavior:contain}
+  .dd-it{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:none;padding:12px;text-align:left;font:inherit;border-bottom:1px solid #f0eee9;cursor:pointer;color:var(--ink)}
+  .dd-it small{color:var(--mut);white-space:nowrap}
+  .dd-it b{font-weight:600}
+  .dd-it:hover,.dd-it:active{background:#fde7d8}
+  .dd-empty{padding:12px;color:var(--mut);font-size:13px}
+  .sheet{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+  .sheet-in{background:#fff;width:100%;max-width:620px;height:80vh;border-radius:18px 18px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+  .sheet-h{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+  #pk-l{overflow-y:auto;flex:1;border:1px solid var(--line);border-radius:10px}
+  .pk-ok{color:#15803d;font-weight:800}
+  @media (min-width:900px){.sheet{align-items:center}.sheet-in{border-radius:18px;height:70vh}}
   /* dinero */
   .dsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px}
   .dsum>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -411,13 +424,19 @@
 </main>
 
 <div id="toast"></div>
+<div id="dd" class="dd hide"></div>
+<div id="pk" class="sheet hide" onclick="if(event.target===this)pkClose()"><div class="sheet-in">
+  <div class="sheet-h"><b id="pk-t">Elegir material</b><button class="b g" onclick="pkClose()">Listo</button></div>
+  <input id="pk-q" placeholder="🔍 Buscar material…" autocomplete="off" oninput="pkRender()">
+  <div id="pk-l"></div>
+</div></div>
 <div id="stick"><div class="t"><small>Total con IVA · <span id="s-st" class="st"></span></small><span id="s-tot"></span></div><button class="b" onclick="guardar()">💾 Guardar</button><button class="b g" onclick="imprimir()">🖨</button></div>
 
 <div id="print"></div>
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.1';
+const APP_VERSION='3.2';
 const DATA_VERSION=3;
 
 function fmtNum(n,dec){
@@ -568,10 +587,60 @@ function renderDL(){
   document.getElementById('dl').innerHTML=S.cat.map(c=>`<option value="${esc(c.desc)}">`).join('');
 }
 const L=(pi,li)=>cur.partidas[pi].lines[li];
+/* desplegable de materiales al escribir la descripción */
+let ddT=null,ddTimer=null,ddLast=null;
+document.getElementById('dd').addEventListener('mousedown',e=>e.preventDefault()); // tocar la lista no quita el foco
+function catMatches(q){
+  const w=norm(q).split(/\s+/).filter(Boolean);
+  return S.cat.map((c,i)=>({c,i})).filter(o=>o.c.desc&&w.every(x=>norm(o.c.desc).includes(x))).sort((a,b)=>norm(a.c.desc).localeCompare(norm(b.c.desc)));
+}
+function itemHtml(o,fn){return `<button type="button" class="dd-it" onclick="${fn}(${o.i})"><b>${esc(o.c.desc)}</b><small>${esc(o.c.ud)} · ${catPvp(o.c)?eur(catPvp(o.c)):'sin precio'}</small></button>`}
+function ddShow(el,pi,li){
+  clearTimeout(ddTimer);ddT=ddLast={el,pi,li};
+  if(innerWidth<760){const r=el.getBoundingClientRect();window.scrollTo({top:scrollY+r.top-78,behavior:'smooth'});setTimeout(ddRender,320)}
+  ddRender();
+}
+function ddRender(){
+  if(!ddT)return;const dd=document.getElementById('dd'),el=ddT.el;
+  if(!document.body.contains(el)){ddHide();return}
+  const hay=S.cat.some(c=>c.desc),q=el.value.trim();
+  let m=catMatches(q);
+  if(m.length===1&&norm(m[0].c.desc)===norm(q))m=[]; // ya elegido: no estorbar
+  dd.innerHTML=!hay?'<div class="dd-empty">El catálogo está vacío: añade tus materiales en la pestaña Catálogo.</div>'
+    :m.length?m.slice(0,80).map(o=>itemHtml(o,'ddPick')).join('')+(m.length>80?'<div class="dd-empty">Escribe más para afinar…</div>':'')
+    :q?'<div class="dd-empty">No está en el catálogo: se queda como texto libre.</div>':'';
+  if(!dd.innerHTML){dd.classList.add('hide');return}
+  const r=el.getBoundingClientRect(),w=Math.min(Math.max(r.width,280),innerWidth-16);
+  dd.style.width=w+'px';dd.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+scrollX+'px';dd.style.top=(r.bottom+scrollY+4)+'px';
+  dd.classList.remove('hide');
+}
+function ddHide(){ddT=null;document.getElementById('dd').classList.add('hide')}
+function ddBlur(){ddTimer=setTimeout(ddHide,180)}
+function ddPick(i){
+  const t=ddT||ddLast;if(!t)return;const {pi,li}=t,c=S.cat[i];ddHide();
+  t.el.value=c.desc; // si el campo viejo avisa de un cambio al quitarse, lleva ya el nombre completo
+  pick(pi,li,c.desc);
+  const q=document.querySelector(`#lt${pi}_${li}`);if(q){const inp=q.closest('.ln').querySelectorAll('input')[2];if(inp){inp.focus();inp.select()}}
+}
+/* hoja para añadir materiales del catálogo uno tras otro */
+let pkP=null;
+function pkOpen(pi){pkP=pi;document.getElementById('pk-t').textContent='Añadir a: '+ptitle(cur.partidas[pi],pi);document.getElementById('pk-q').value='';document.getElementById('pk').classList.remove('hide');document.body.style.overflow='hidden';pkRender();if(innerWidth>=760)document.getElementById('pk-q').focus()}
+function pkClose(){document.getElementById('pk').classList.add('hide');document.body.style.overflow='';pkP=null}
+function pkRender(){
+  const m=catMatches(document.getElementById('pk-q').value),hay=S.cat.some(c=>c.desc);
+  document.getElementById('pk-l').innerHTML=!hay?'<div class="dd-empty">El catálogo está vacío. Añade tus materiales en la pestaña Catálogo (o impórtalos de Excel).</div>':m.length?m.map(o=>itemHtml(o,'pkPick')).join(''):'<div class="dd-empty">Ningún material con ese nombre.</div>';
+}
+function pkPick(i){
+  const c=S.cat[i],p=cur.partidas[pkP];if(!p)return;
+  let l=p.lines[p.lines.length-1];
+  if(!l||hasContent(l)){l=newLine();p.lines.push(l)}
+  Object.assign(l,{desc:c.desc,ud:c.ud,price:catPvp(c),cost:num(c.coste),fromCat:true});
+  persist();renderLines();toast('✔ '+c.desc+' añadido');
+}
 function lineHtml(pi,li,l){
   const a=pi+','+li;
   return `<div class="ln">
-    <div class="c-desc"><label class="ml">Descripción</label><input list="dl" value="${esc(l.desc)}" placeholder="Material o trabajo" onchange="pick(${a},this.value)" oninput="L(${a}).desc=this.value;persist()"></div>
+    <div class="c-desc"><label class="ml">Descripción</label><input value="${esc(l.desc)}" placeholder="Toca para elegir material o escribe" autocomplete="off" onfocus="ddShow(this,${a})" onblur="ddBlur()" onchange="pick(${a},this.value)" oninput="L(${a}).desc=this.value;persist();ddRender()"></div>
     <div><label class="ml">Ud.</label><input value="${esc(l.ud)}" oninput="L(${a}).ud=this.value;persist()"></div>
     <div><label class="ml">Cant.</label><input type="number" step="any" inputmode="decimal" class="r" value="${esc(l.qty)}" oninput="up(${a},'qty',this.value)"></div>
     <div><label class="ml">Precio ud. €</label><input type="number" step="0.01" inputmode="decimal" class="r" value="${esc(l.price)}" oninput="up(${a},'price',this.value)"></div>
@@ -600,7 +669,8 @@ function renderLines(){
     <div class="lh"><span>Descripción</span><span>Ud.</span><span class="r">Cant.</span><span class="r">Precio ud. €</span><span class="r">Dto %</span><span class="r ph-priv" title="Solo para ti, no se imprime">🔒 Coste ud.</span><span class="r">Importe</span><span></span></div>
     ${p.lines.map((l,li)=>lineHtml(pi,li,l)).join('')}
     <div class="bar">
-      <button class="b" onclick="addLine(${pi})">+ Línea</button>
+      <button class="b" onclick="pkOpen(${pi})">📦 Del catálogo</button>
+      <button class="b g" onclick="addLine(${pi})">+ Línea libre</button>
       <button class="b g" onclick="addLine(${pi},{desc:'Mano de obra',ud:'h',qty:1,price:0})">+ Mano de obra</button>
       <button class="b g" onclick="addLine(${pi},{desc:'Desplazamiento',ud:'ud',qty:1,price:0})">+ Desplazamiento</button>
     </div>
@@ -1269,7 +1339,8 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;ve
 window.addEventListener('appinstalled',()=>{instEv=null;verInst(false);toast('✔ App instalada')});
 function instalar(){if(!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;verInst(false)})}
 if(matchMedia('(display-mode: standalone)').matches)document.getElementById('inst-txt').textContent='✔ Ya la estás usando como app instalada.';
-function avisoNueva(w){const b=document.getElementById('upd');b.classList.remove('hide');b.onclick=()=>{persist();b.textContent='Actualizando…';w.postMessage('activar')}}
+function avisoNueva(w){const b=document.getElementById('upd');b.classList.remove('hide');b.onclick=()=>{persist();quiereActualizar=true;b.textContent='Actualizando…';w.postMessage('activar')}}
+let quiereActualizar=false;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').then(reg=>{
     if(reg.waiting&&navigator.serviceWorker.controller)avisoNueva(reg.waiting);
@@ -1277,7 +1348,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     setInterval(()=>reg.update().catch(()=>{}),60*60*1000);
   }).catch(()=>{});
   let recargado=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recargado)return;recargado=true;location.reload()});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recargado||!quiereActualizar)return;recargado=true;location.reload()}); // solo al pulsar «Actualizar», nunca por sorpresa
 }
 
 setHead();renderLines();renderBackupInfo();marcaEstado();
