@@ -245,6 +245,8 @@
   .pd .pd-tot div{display:flex;justify-content:space-between;padding:2px 0}
   .pd .pd-tot .pd-mo{color:#444;font-size:10.5px}
   .pd .pd-tot .pd-mo+div:not(.pd-mo){border-top:1px solid #ddd;margin-top:2px;padding-top:3px}
+  .pd .pd-tot .pd-pago{color:#15803d;font-size:11px}
+  .pd .pd-tot .big.pd-pend{border-top:1px solid #000}
   .pd .pd-tot .big{font-size:16px;font-weight:800;border-top:2px solid #000;margin-top:4px;padding-top:5px}
   .pd .pd-notas{break-inside:avoid;margin-top:18px;white-space:pre-wrap;font-size:10.5px;color:#333}
   .pd .pd-firma{display:flex;gap:30px;margin-top:28px;break-inside:avoid}
@@ -577,6 +579,7 @@
     <label><input type="checkbox" id="pvo-firmas" onchange="pvOpt('firmas',this.checked)">Firmas</label>
     <label><input type="checkbox" id="pvo-resumen" onchange="pvOpt('resumen',this.checked)">Resumen por partidas</label>
     <label><input type="checkbox" id="pvo-mo" onchange="pvOpt('mo',this.checked)">Materiales / mano de obra</label>
+    <label><input type="checkbox" id="pvo-pagos" onchange="pvOpt('pagos',this.checked)">Pagos ya recibidos</label>
     <button class="b g" id="pvo-ord" onclick="opOpen()" style="padding:8px 12px;font-size:14px">↕ Ordenar partidas</button>
     <select id="pvo-modo" onchange="pvModo(this.value)" aria-label="Cómo se imprime"><option value="detalle">Detallado</option><option value="partidas">Solo el precio de cada partida</option></select>
   </div>
@@ -611,7 +614,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.8';
+const APP_VERSION='3.9';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -694,7 +697,7 @@ function fix(s){
   s.pagos.forEach(p=>{p.id=p.id||uid();if(p.forma===undefined)p.forma=''});
   s.plan=Array.isArray(s.plan)?s.plan:[];s.plan.forEach(p=>{p.id=p.id||uid()});
   s.modo=s.modo||'detalle';
-  s.imp=Object.assign({cond:false,firmas:false,resumen:true,mo:false},s.imp&&typeof s.imp==='object'?s.imp:{});
+  s.imp=Object.assign({cond:false,firmas:false,resumen:true,mo:false,pagos:true},s.imp&&typeof s.imp==='object'?s.imp:{});
   if(!Array.isArray(s.partidas)) s.partidas=[{id:uid(),titulo:'',cant:1,lines:Array.isArray(s.lines)?s.lines:[]}];
   delete s.lines;
   if(!s.partidas.length)s.partidas.push(newPart());
@@ -1231,6 +1234,9 @@ const vis=c=>c?'':' style="display:none"';
 const incl=p=>p.lines.filter(hasContent).map(l=>l.desc).filter(Boolean).join(', ');
 function empHtml(){const c=S.cfg;return [c.empresa?`<b style="font-size:14px">${esc(c.empresa)}</b>`:'',c.nif?'NIF: '+esc(c.nif):'',esc(c.dir),[c.tel,c.email].filter(Boolean).map(esc).join(' · ')].filter(Boolean).join('<br>')}
 // ed=true: la vista previa con campos editables (nada de esto llega nunca al papel)
+// pagos de un presupuesto (se apuntan en Guardados/Dinero, así que se leen de la copia guardada)
+function pagosDe(b){const g=S.saved.find(x=>x.id===b.id)||b;return (g.pagos||[]).filter(x=>num(x.importe)>0).slice().sort((x,y)=>String(x.fecha).localeCompare(String(y.fecha)))}
+const pagadoDe=b=>r2(pagosDe(b).reduce((a,x)=>a+num(x.importe),0));
 function docHtml(b,ed){
   const c=S.cfg,ant=ANT(b),r=calc(b),imp=b.imp||{};
   const TA=(pth,val,ph)=>`<textarea class="e" rows="1" data-p="${pth}"${SPA} placeholder="${esc(ph||'')}">${esc(val)}</textarea>`;
@@ -1289,6 +1295,8 @@ function docHtml(b,ed){
     <div><span>Base imponible</span>${C('base',eur(r.base))}</div>
     <div><span>IVA ${C('ivaP',fmtQ(b.iva))} %</span>${C('iva',eur(r.iva))}</div>
     <div class="big"><span>TOTAL</span>${C('tot',eur(r.tot))}</div>
+    ${imp.pagos&&pagosDe(b).length?pagosDe(b).map(x=>`<div class="pd-pago"><span>${esc(x.concepto||'Pagado a cuenta')} · ${fmtD(x.fecha)}</span><span>-${eur(num(x.importe))}</span></div>`).join('')+
+      `<div class="big pd-pend"><span>PENDIENTE DE PAGO</span>${C('pend',eur(Math.max(r.tot-pagadoDe(b),0)))}</div>`:''}
   </div>
   ${imp.cond&&(ed||notas.trim())?`<div class="pd-notas"><b>Condiciones:</b><br>${ed?TA('h.notas',notas,'Escribe aquí las condiciones. Si lo dejas vacío no sale nada en el papel.'):esc(notas)}</div>`:''}
   ${imp.firmas?`<div class="pd-firma"><div>Conforme el cliente (firma y fecha)</div><div>${c.empresa?esc(c.empresa):'Firma'}</div></div>`:''}`;
@@ -1326,7 +1334,8 @@ const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 function pvRender(){
   const sc=document.getElementById('pv-sc'),d=document.getElementById('pv-doc'),y=sc.scrollTop;
   d.innerHTML=docHtml(cur,pvEd);
-  ['cond','firmas','resumen','mo'].forEach(k=>document.getElementById('pvo-'+k).checked=!!cur.imp[k]);
+  ['cond','firmas','resumen','mo','pagos'].forEach(k=>document.getElementById('pvo-'+k).checked=!!cur.imp[k]);
+  document.getElementById('pvo-pagos').parentNode.classList.toggle('hide',!pagosDe(cur).length);
   document.getElementById('pvo-mo').parentNode.classList.toggle('hide',!(desglose(cur).mo>0));
   document.getElementById('pvo-modo').value=cur.modo;
   document.getElementById('pvo-ord').classList.toggle('hide',cur.partidas.length<2);
@@ -1342,7 +1351,7 @@ function pvFit(){
 function pvCalc(){
   const b=cur,ant=ANT(b),r=calc(b),d=document.getElementById('pv-doc');
   const dg=desglose(b);
-  const v={mat:eur(dg.mat),mo:eur(dg.mo),sub:eur(r.sub),dto:eur(r.dto),base:eur(r.base),iva:eur(r.iva),tot:eur(r.tot),dtoP:fmtQ(b.dto),ivaP:fmtQ(b.iva)},cd={dto:r.dto>0};
+  const v={pend:eur(Math.max(r.tot-pagadoDe(b),0)),mat:eur(dg.mat),mo:eur(dg.mo),sub:eur(r.sub),dto:eur(r.dto),base:eur(r.base),iva:eur(r.iva),tot:eur(r.tot),dtoP:fmtQ(b.dto),ivaP:fmtQ(b.iva)},cd={dto:r.dto>0};
   b.partidas.forEach((p,i)=>{v['pu.'+i]=eur(partUnit(p,ant));v['pt.'+i]=eur(partTot(p,ant));v['pm.'+i]=fmtQ(pmul(p));v['tt.'+i]=ptitle(p,i);v['inc.'+i]=incl(p);cd['m.'+i]=pmul(p)>1;
     p.lines.forEach((l,j)=>v['lt.'+i+'.'+j]=eur(lineTot(l,ant)))});
   d.querySelectorAll('[data-c]').forEach(e=>{const x=v[e.dataset.c];if(x!==undefined&&e.textContent!==x)e.textContent=x});
