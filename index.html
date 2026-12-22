@@ -594,6 +594,7 @@
     <label><input type="checkbox" id="pvo-resumen" onchange="pvOpt('resumen',this.checked)">Resumen por partidas</label>
     <label><input type="checkbox" id="pvo-mo" onchange="pvOpt('mo',this.checked)">Materiales / mano de obra</label>
     <label><input type="checkbox" id="pvo-pagos" onchange="pvOpt('pagos',this.checked)">Pagos ya recibidos</label>
+    <label><input type="checkbox" id="pvo-sinDto" onchange="pvOpt('sinDto',this.checked)">Ocultar descuentos</label>
     <button class="b g" id="pvo-ord" onclick="opOpen()" style="padding:8px 12px;font-size:14px">↕ Ordenar partidas</button>
     <select id="pvo-modo" onchange="pvModo(this.value)" aria-label="Cómo se imprime"><option value="detalle">Detallado</option><option value="partidas">Solo el precio de cada partida</option></select>
   </div>
@@ -628,7 +629,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.10';
+const APP_VERSION='3.11';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -1298,6 +1299,11 @@ function empHtml(){const c=S.cfg;return [c.empresa?`<b style="font-size:14px">${
 // pagos de un presupuesto (se apuntan en Guardados/Dinero, así que se leen de la copia guardada)
 function pagosDe(b){const g=S.saved.find(x=>x.id===b.id)||b;return (g.pagos||[]).filter(x=>num(x.importe)>0).slice().sort((x,y)=>String(x.fecha).localeCompare(String(y.fecha)))}
 const pagadoDe=b=>r2(pagosDe(b).reduce((a,x)=>a+num(x.importe),0));
+// precio unitario ya descontado; si con 2 decimales no cuadra con el importe, se ponen los decimales necesarios
+function precioNeto(l,ant){
+  const pe=num(l.price)*(1-num(l.dto)/100),q=num(l.qty),lt=lineTot(l,ant);
+  for(let d=2;d<=4;d++){const v=Math.round(pe*10**d)/10**d;if(!q||Math.abs(r2(v*q)-r2(lt))<0.005||d===4)return fmtNum(v,d)+' €'}
+}
 function docHtml(b,ed){
   const c=S.cfg,ant=ANT(b),r=calc(b),imp=b.imp||{};
   const TA=(pth,val,ph)=>`<textarea class="e" rows="1" data-p="${pth}"${SPA} placeholder="${esc(ph||'')}">${esc(val)}</textarea>`;
@@ -1309,13 +1315,14 @@ function docHtml(b,ed){
   const nro=(o,k)=>ed?o.i+1:k+1;
   const tit=o=>ed?TA('p.'+o.i+'.titulo',o.p.titulo,'Partida '+(o.i+1)+' · escribe el título'):esc(ptitle(o.p,o.i));
   const pfl=o=>ed&&b.partidas.length>1?`<button type="button" class="ib mv" data-a="pu" data-i="${o.i}" title="Subir partida"${o.i?'':' disabled'}>↑</button><button type="button" class="ib mv" data-a="pdn" data-i="${o.i}" title="Bajar partida"${o.i<b.partidas.length-1?'':' disabled'}>↓</button>`:'';
-  const thead=`<thead><tr><th>Descripción</th><th>Ud.</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Dto</th><th class="n">Importe</th>${ed?'<th></th>':''}</tr></thead>`;
+  const sd=!ed&&imp.sinDto; // descuentos ocultos: el precio sale ya descontado
+  const thead=`<thead><tr><th>Descripción</th><th>Ud.</th><th class="n">Cant.</th><th class="n">Precio</th>${sd?'':'<th class="n">Dto</th>'}<th class="n">Importe</th>${ed?'<th></th>':''}</tr></thead>`;
   const row=(x,i)=>{const l=x.l,k=i+'.'+x.j;return `<tr${ed&&!hasContent(l)?' class="vacia"':''}>`+
     `<td class="cd" data-l="Descripción">${ed?TA('l.'+k+'.desc',l.desc,'Descripción'):esc(l.desc)}</td>`+
     `<td data-l="Ud.">${ed?IN('l.'+k+'.ud',l.ud):esc(l.ud)}</td>`+
     `<td class="n" data-l="Cant.">${ed?NU('l.'+k+'.qty',l.qty):fmtQ(l.qty)}</td>`+
-    `<td class="n" data-l="Precio €">${ed?NU('l.'+k+'.price',l.price):eur(num(l.price))}</td>`+
-    `<td class="n" data-l="Dto %">${ed?NU('l.'+k+'.dto',l.dto):(num(l.dto)?fmtQ(l.dto)+' %':'')}</td>`+
+    `<td class="n" data-l="Precio €">${ed?NU('l.'+k+'.price',l.price):(sd?precioNeto(l,ant):eur(num(l.price)))}</td>`+
+    (sd?'':`<td class="n" data-l="Dto %">${ed?NU('l.'+k+'.dto',l.dto):(num(l.dto)?fmtQ(l.dto)+' %':'')}</td>`)+
     `<td class="n ci" data-l="Importe">${C('lt.'+k,eur(lineTot(l,ant)))}</td>`+
     (ed?`<td class="cx"><button type="button" class="ib mv" data-a="mu" data-i="${i}" data-j="${x.j}" title="Subir línea"${x.j?'':' disabled'}>↑</button><button type="button" class="ib mv" data-a="md" data-i="${i}" data-j="${x.j}" title="Bajar línea"${x.j<b.partidas[i].lines.length-1?'':' disabled'}>↓</button><button type="button" class="x" data-a="dl" data-i="${i}" data-j="${x.j}" title="Borrar línea">×</button></td>`:'')+'</tr>'};
   const tabla=o=>`<table class="lt">${thead}<tbody>${o.lines.map(x=>row(x,o.i)).join('')}</tbody></table>`;
@@ -1395,7 +1402,8 @@ const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 function pvRender(){
   const sc=document.getElementById('pv-sc'),d=document.getElementById('pv-doc'),y=sc.scrollTop;
   d.innerHTML=docHtml(cur,pvEd);
-  ['cond','firmas','resumen','mo','pagos'].forEach(k=>document.getElementById('pvo-'+k).checked=!!cur.imp[k]);
+  ['cond','firmas','resumen','mo','pagos','sinDto'].forEach(k=>document.getElementById('pvo-'+k).checked=!!cur.imp[k]);
+  document.getElementById('pvo-sinDto').parentNode.classList.toggle('hide',!cur.partidas.some(p=>p.lines.some(l=>num(l.dto)&&hasContent(l))));
   document.getElementById('pvo-pagos').parentNode.classList.toggle('hide',!pagosDe(cur).length);
   document.getElementById('pvo-mo').parentNode.classList.toggle('hide',!(desglose(cur).mo>0));
   document.getElementById('pvo-modo').value=cur.modo;
