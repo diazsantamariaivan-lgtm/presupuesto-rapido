@@ -211,37 +211,106 @@
 
   /* documento impreso */
   #print{display:none}
-  #print{font-size:11.5px;color:#000}
-  #print{position:relative}
-  #print::before{content:'';position:absolute;top:0;right:0;width:9mm;height:9mm;background:linear-gradient(225deg,#fff 50%,#e8730c 50%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #print .pd-logo{max-height:46px;max-width:150px;object-fit:contain}
-  #print .pd-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;padding-bottom:10px;border-bottom:2px solid #1f2937;position:relative}
-  #print .pd-head::after{content:'';position:absolute;left:0;bottom:-5px;width:70px;height:3px;background:#e8730c}
-  #print .pd-emp{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
-  #print .pd-emp svg{width:26px;height:36px;flex:none}
-  #print .pd-doc{text-align:right;line-height:1.5;padding-right:11mm}
-  #print .pd-tit{font-size:22px;font-weight:800;letter-spacing:1px}
-  #print .pd-cli{margin:14px 0 6px;line-height:1.6}
-  #print .pd-part{margin-top:14px;break-inside:avoid}
-  #print .pd-ph{display:flex;justify-content:space-between;background:#f1efe9;border-left:4px solid #e8730c;padding:5px 8px;font-weight:700;font-size:12.5px}
-  #print table{width:100%;border-collapse:collapse;margin-top:4px}
-  #print th{border-bottom:1.5px solid #000;color:#000;font-size:10px;text-transform:uppercase;text-align:left;padding:4px}
-  #print td{border-bottom:1px solid #ddd;padding:4px;vertical-align:top}
-  #print .n{text-align:right;white-space:nowrap}
-  #print .pd-pt{text-align:right;padding:5px 4px 0}
-  #print .inc{color:#555;font-size:10.5px}
-  #print .pd-tot{margin:16px 0 0 auto;width:280px}
-  #print .pd-tot div{display:flex;justify-content:space-between;padding:2px 0}
-  #print .pd-tot .big{font-size:16px;font-weight:800;border-top:2px solid #000;margin-top:4px;padding-top:5px}
-  #print .pd-notas{margin-top:18px;white-space:pre-wrap;font-size:10.5px;color:#333}
-  #print .pd-firma{display:flex;gap:30px;margin-top:28px;break-inside:avoid}
-  #print .pd-firma div{flex:1;border-top:1px solid #000;padding-top:4px;font-size:10px;color:#333;height:60px}
+  .pd{font-size:11.5px;color:#000}
+  .pd{position:relative}
+  .pd::before{content:'';position:absolute;top:var(--pm,0px);right:var(--pm,0px);width:9mm;height:9mm;background:linear-gradient(225deg,#fff 50%,#e8730c 50%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pd *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pd .pd-logo{max-height:46px;max-width:150px;object-fit:contain}
+  .pd .pd-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;padding-bottom:10px;border-bottom:2px solid #1f2937;position:relative}
+  .pd .pd-head::after{content:'';position:absolute;left:0;bottom:-5px;width:70px;height:3px;background:#e8730c}
+  .pd .pd-emp{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+  .pd .pd-emp svg{width:26px;height:36px;flex:none}
+  .pd .pd-doc{text-align:right;line-height:1.5;padding-right:11mm}
+  .pd .pd-tit{font-size:22px;font-weight:800;letter-spacing:1px}
+  .pd .pd-cli{margin:14px 0 6px;line-height:1.6}
+  .pd .pd-part{margin-top:14px;break-inside:avoid}
+  .pd .pd-ph{display:flex;justify-content:space-between;background:#f1efe9;border-left:4px solid #e8730c;padding:5px 8px;font-weight:700;font-size:12.5px}
+  .pd table{width:100%;border-collapse:collapse;margin-top:4px}
+  .pd th{border-bottom:1.5px solid #000;color:#000;font-size:10px;text-transform:uppercase;text-align:left;padding:4px}
+  .pd td{border-bottom:1px solid #ddd;padding:4px;vertical-align:top}
+  .pd .n{text-align:right;white-space:nowrap}
+  .pd .pd-pt{text-align:right;padding:5px 4px 0}
+  .pd .inc{color:#555;font-size:10.5px}
+  .pd .pd-tot{margin:16px 0 0 auto;width:280px;max-width:100%;break-inside:avoid}
+  .pd .pd-tot div{display:flex;justify-content:space-between;padding:2px 0}
+  .pd .pd-tot .big{font-size:16px;font-weight:800;border-top:2px solid #000;margin-top:4px;padding-top:5px}
+  .pd .pd-notas{break-inside:avoid;margin-top:18px;white-space:pre-wrap;font-size:10.5px;color:#333}
+  .pd .pd-firma{display:flex;gap:30px;margin-top:28px;break-inside:avoid}
+  .pd .pd-firma div{flex:1;border-top:1px solid #000;padding-top:4px;font-size:10px;color:#333;height:60px}
+  .pd tr{break-inside:avoid}
+  .pd table.pg{margin:0}
+  .pd table.pg>*>tr>td{border:0;padding:0}
+  .pg-sp{height:12mm}
+  /* vista previa editable */
+  #pv{position:fixed;inset:0;z-index:80;background:#dcd9d2;display:flex;flex-direction:column}
+  #pv.hide{display:none}
+  .pv-top{background:#1f2937;color:#fff;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;display:flex;align-items:center;gap:10px}
+  .pv-top .b{background:transparent;color:#fff;border:1px solid #4b5563;padding:9px 12px}
+  .pv-info{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-size:15px}
+  .pv-info .st{font-size:12px}
+  .pv-opts{background:#fff;border-bottom:1px solid var(--line);padding:4px 10px;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;font-size:14px}
+  .pv-opts label{display:flex;align-items:center;gap:7px;min-height:40px;cursor:pointer;margin:0;font-weight:600;color:var(--ink)}
+  .pv-opts input[type=checkbox]{width:20px;height:20px;accent-color:#e8730c;margin:0}
+  .pv-opts select{width:auto;padding:7px 8px;font-size:14px}
+  .seg{display:inline-flex;border:1px solid #d1d5db;border-radius:10px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:9px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:#1f2937;color:#fff}
+  .pv-sc{flex:1;overflow:auto;padding:12px 10px 20px;overscroll-behavior:contain}
+  #pv-wrap{margin:0 auto}
+  #pv-doc{width:794px;min-height:1123px;box-sizing:border-box;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);padding:12mm;--pm:12mm;transform-origin:0 0}
+  #pv-doc.fluid{width:auto;min-height:0;padding:16px 12px;--pm:0px;border-radius:6px}
+  .pv-hint{max-width:794px;margin:10px auto 0;font-size:13px;color:#4b5563;text-align:center}
+  .pv-bot{background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:flex-end}
+  @media (max-width:640px){.pv-bot .b{flex:1;padding:12px 4px;font-size:14px}.pv-top .b{padding:8px 10px}}
+  .pd .e{font:inherit;color:inherit;background:#fff7ed;border:0;border-bottom:1.5px dashed #e8730c;border-radius:3px;padding:3px 4px;width:100%;min-width:0;box-sizing:border-box;resize:none;overflow:hidden;line-height:1.35;display:block;margin:0}
+  .pd .e:focus{outline:2px solid #e8730c;outline-offset:0;background:#fff}
+  .pd .en{text-align:right}
+  .pd input.e[type=date],.pd-doc .e{display:inline-block;width:9.5em;text-align:right}
+  .pd .ecli{display:inline-block;width:min(330px,72%)}
+  .pd .pd-pht{display:flex;gap:6px;align-items:center;flex:1;min-width:0}
+  .pd .pc{display:inline-flex;align-items:center;gap:6px;font-size:11px;white-space:nowrap}
+  .pd .pc .e,.pv-ivd .e{width:64px;display:inline-block}
+  .pd tr.vacia td{color:#9ca3af}
+  .pd .pv-add,.pd .pv-pb{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+  .pd .pv-add .b,.pd .pv-pb .b{padding:7px 12px;font-size:13px}
+  .pd .pv-pb .del{color:#b91c1c;border-color:#fecaca}
+  .pd .pv-ivd{display:flex;gap:16px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;font-size:12px;color:#6b7280}
+  .pd .pv-ivd label{display:flex;align-items:center;gap:6px;margin:0}
+  .pd details{margin-top:6px}
+  .pd summary{cursor:pointer;color:#b45309;font-size:12px;padding:4px 0}
+  .pd .addp{display:block;width:100%;margin-top:14px;border:2px dashed #d1d5db;background:#fafaf8;border-radius:10px;padding:12px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+  #pv-doc:not(.fluid) table.lt td:nth-child(2){width:62px}
+  #pv-doc:not(.fluid) table.lt td:nth-child(3){width:62px}
+  #pv-doc:not(.fluid) table.lt td:nth-child(4){width:86px}
+  #pv-doc:not(.fluid) table.lt td:nth-child(5){width:54px}
+  #pv-doc:not(.fluid) table.lt td:nth-child(6){width:84px}
+  #pv-doc:not(.fluid) table.lt td:nth-child(7){width:26px;padding:2px 0}
+  #pv-doc.fluid .pd-head{flex-direction:column;gap:10px}
+  #pv-doc.fluid .pd-doc{text-align:left;padding-right:0}
+  #pv-doc.fluid table.lt thead,#pv-doc.fluid table.tp thead{display:none}
+  #pv-doc.fluid table.lt tr,#pv-doc.fluid table.tp>tbody>tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:9px 0;border-bottom:1px solid #ddd;position:relative}
+  #pv-doc.fluid table.lt td,#pv-doc.fluid table.tp>tbody>tr>td{border:0;padding:0}
+  #pv-doc.fluid table.lt td::before,#pv-doc.fluid table.tp>tbody>tr>td::before{content:attr(data-l);display:block;font-size:10px;color:#6b7280;text-align:left;margin-bottom:2px}
+  #pv-doc.fluid table.lt td.cd{grid-column:1/-1;padding-right:38px}
+  #pv-doc.fluid table.lt td.cx{position:absolute;top:8px;right:0}
+  #pv-doc.fluid table.lt td.cx::before{content:none}
+  #pv-doc.fluid table.lt td.ci{align-self:end;font-weight:700;padding-bottom:4px}
+  #pv-doc.fluid table.tp>tbody>tr>td:first-child{display:none}
+  #pv-doc.fluid table.tp>tbody>tr>td.tpd{grid-column:1/-1}
+  #pv-doc.fluid table.tp>tbody>tr>td.tpd::before{content:none}
+  #pv-doc.fluid table.rs td{font-size:12px}
+  .ant{font-size:13px;color:#92400e;background:#fffbeb;border-radius:8px;padding:8px;margin-top:8px;line-height:1.4}
+  .ant .b{margin-top:6px;padding:7px 10px;font-size:13px}
+  .acat{display:inline-block;margin-top:5px;border:1px dashed #e8730c;background:#fff7ed;color:#9a3412;border-radius:14px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .ac-in{height:auto;max-height:92vh;overflow:auto}
+  .ac-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media print{
-    @page{size:A4;margin:12mm}
-    body{background:#fff;padding:0}
-    header,nav,main,#stick,#bk-warn,#toast,#upd{display:none!important}
-    #print{display:block}
+    /* margen 0 en la hoja: así el navegador no tiene sitio para poner fecha, título ni dirección web.
+       El margen de 12 mm de cada página lo dan la cabecera y el pie de la tabla .pg, que se repiten en todas */
+    @page{size:A4;margin:0}
+    html,body{background:#fff!important;padding:0!important;margin:0!important}
+    header,nav,main,#stick,#bk-warn,#toast,#upd,#pv,#dd,#pk,#ac{display:none!important}
+    #print{display:block;padding:0 12mm;--pm:12mm}
   }
 </style>
 </head>
@@ -279,7 +348,7 @@
       <div><label>Teléfono</label><input id="tel" type="tel" oninput="hd()"></div>
       <div><label>Email</label><input id="email" type="email" oninput="hd()"></div>
       <div><label>Dirección del cliente</label><input id="dircli" oninput="hd()"></div>
-      <div style="grid-column:1/-1"><label>Obra / descripción general</label><input id="obra" oninput="hd()"></div>
+      <div style="grid-column:1/-1"><label>Obra / descripción general</label><input id="obra" lang="es" spellcheck="true" oninput="hd()"></div>
     </div>
   </div>
 
@@ -296,13 +365,13 @@
         <option value="detalle">Detallado: cada partida con sus líneas y su total</option>
         <option value="partidas">Solo el precio de cada partida (sin desglose de líneas)</option>
       </select></div>
-      <div style="grid-column:1/-1"><label>Condiciones / notas (aparecen en el presupuesto)</label>
-        <textarea id="notas" rows="3" oninput="hd()"></textarea></div>
+      <div style="grid-column:1/-1"><label>Condiciones / notas (salen en el papel si marcas «Condiciones» en la vista previa)</label>
+        <textarea id="notas" lang="es" spellcheck="true" rows="3" oninput="hd()"></textarea></div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:12px">
       <div class="bar" style="margin:0;align-self:flex-start">
         <button class="b" onclick="guardar()">💾 Guardar</button>
-        <button class="b" onclick="imprimir()">🖨 Imprimir / PDF</button>
+        <button class="b" onclick="abrirPrevia()">🖨 Vista previa e imprimir</button>
         <button class="b g" onclick="nuevo()">Nuevo</button>
       </div>
       <div class="sum">
@@ -312,6 +381,7 @@
         <div><span>Base imponible</span><b id="r-base"></b></div>
         <div><span id="r-ivaL">IVA</span><b id="r-iva"></b></div>
         <div class="big"><span>TOTAL</span><span id="r-tot"></span></div>
+        <div id="r-ant" class="ant hide"></div>
       </div>
     </div>
     <div class="priv"><span>🔒 Solo para ti (no se imprime):</span>
@@ -327,7 +397,7 @@
 <section id="s-cat" class="hide">
   <div class="card">
     <h2>Catálogo de materiales</h2>
-    <p class="mut" style="margin-top:0">Pon el <b>coste</b> y el <b>margen %</b> (sobre el coste) y se calcula el precio de venta. Si escribes el PVP a mano teniendo coste, se recalcula el margen. Sin coste, el PVP queda fijo. Todo se guarda en este dispositivo.</p>
+    <p class="mut" style="margin-top:0">Pon el <b>precio de compra</b> y el <b>precio de venta</b> y el <b>margen %</b> (sobre el coste) se calcula solo. O pon compra y margen y se calcula la venta. Sin coste, el PVP queda fijo. Todo se guarda en este dispositivo.</p>
     <input id="filtro" placeholder="🔍 Buscar en catálogo…" oninput="renderCat()" style="margin-bottom:8px">
     <div class="ch"><span>Material</span><span>Ud.</span><span class="r">Coste €</span><span class="r">Margen %</span><span class="r">PVP €</span><span></span></div>
     <div id="cat"></div>
@@ -397,7 +467,7 @@
     <div class="grid">
       <div><label>IVA %</label><input id="cf-iva" type="number" step="0.01" inputmode="decimal" oninput="cfg('iva',num(this.value))"></div>
       <div><label>Margen del catálogo % (sobre coste)</label><input id="cf-margen" type="number" step="0.1" inputmode="decimal" oninput="cfg('margen',num(this.value))"></div>
-      <div style="grid-column:1/-1"><label>Condiciones / notas</label><textarea id="cf-notas" rows="3" oninput="cfg('notas',this.value)"></textarea></div>
+      <div style="grid-column:1/-1"><label>Condiciones / notas</label><textarea id="cf-notas" lang="es" spellcheck="true" rows="3" oninput="cfg('notas',this.value)"></textarea></div>
     </div>
   </div>
   <div class="card">
@@ -425,19 +495,51 @@
 
 <div id="toast"></div>
 <div id="dd" class="dd hide"></div>
+<div id="pv" class="hide">
+  <div class="pv-top">
+    <button class="b" onclick="pvVolver()">← Volver</button>
+    <div class="pv-info"><b>Vista previa</b><span id="pv-st" class="st"></span><span>Total <b id="pv-tot"></b></span></div>
+  </div>
+  <div class="pv-opts">
+    <span class="seg"><button id="pvm-ed" class="on" onclick="pvVista(true)">✏️ Editar</button><button id="pvm-pa" onclick="pvVista(false)">📄 Ver como papel</button></span>
+    <label><input type="checkbox" id="pvo-cond" onchange="pvOpt('cond',this.checked)">Condiciones</label>
+    <label><input type="checkbox" id="pvo-firmas" onchange="pvOpt('firmas',this.checked)">Firmas</label>
+    <label><input type="checkbox" id="pvo-resumen" onchange="pvOpt('resumen',this.checked)">Resumen por partidas</label>
+    <select id="pvo-modo" onchange="pvModo(this.value)" aria-label="Cómo se imprime"><option value="detalle">Detallado</option><option value="partidas">Solo el precio de cada partida</option></select>
+  </div>
+  <div id="pv-sc" class="pv-sc"><div id="pv-wrap"><div id="pv-doc" class="pd"></div></div>
+    <p class="pv-hint" id="pv-hint"></p></div>
+  <div class="pv-bot">
+    <button class="b g" onclick="pvDeshacer()">↶ Deshacer cambios</button>
+    <button class="b g" onclick="pvGuardar()">💾 Guardar</button>
+    <button class="b" onclick="imprimir()">🖨 Imprimir / PDF</button>
+  </div>
+</div>
+<div id="ac" class="sheet hide" onclick="if(event.target===this)acClose()"><div class="sheet-in ac-in">
+  <div class="sheet-h"><b>Guardar en el catálogo</b><button class="b g" onclick="acClose()">Cancelar</button></div>
+  <div><label>Material</label><input id="ac-desc" lang="es" spellcheck="true"></div>
+  <div class="ac-g">
+    <div><label>Ud.</label><input id="ac-ud"></div>
+    <div><label>Precio de compra €</label><input id="ac-co" type="number" step="0.01" inputmode="decimal" class="r" oninput="acCalc('co')"></div>
+    <div><label>Precio de venta €</label><input id="ac-pv" type="number" step="0.01" inputmode="decimal" class="r" oninput="acCalc('pv')" style="font-weight:700"></div>
+    <div><label>Margen % (sobre compra)</label><input id="ac-mg" type="number" step="0.1" inputmode="decimal" class="r" oninput="acCalc('mg')"></div>
+  </div>
+  <p class="mut" style="margin:0;font-size:13px">Pon compra y venta y el margen sale solo. O pon compra y margen y sale la venta.</p>
+  <button class="b" onclick="acSave()">📦 Guardar en el catálogo</button>
+</div></div>
 <div id="pk" class="sheet hide" onclick="if(event.target===this)pkClose()"><div class="sheet-in">
   <div class="sheet-h"><b id="pk-t">Elegir material</b><button class="b g" onclick="pkClose()">Listo</button></div>
   <input id="pk-q" placeholder="🔍 Buscar material…" autocomplete="off" oninput="pkRender()">
   <div id="pk-l"></div>
 </div></div>
-<div id="stick"><div class="t"><small>Total con IVA · <span id="s-st" class="st"></span></small><span id="s-tot"></span></div><button class="b" onclick="guardar()">💾 Guardar</button><button class="b g" onclick="imprimir()">🖨</button></div>
+<div id="stick"><div class="t"><small>Total con IVA · <span id="s-st" class="st"></span></small><span id="s-tot"></span></div><button class="b" onclick="guardar()">💾 Guardar</button><button class="b g" onclick="abrirPrevia()" title="Vista previa e imprimir">🖨</button></div>
 
-<div id="print"></div>
+<div id="print" class="pd"></div>
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.2';
-const DATA_VERSION=3;
+const APP_VERSION='3.3';
+const DATA_VERSION=4;
 
 function fmtNum(n,dec){
   n=Number.isFinite(n)?n:0;
@@ -448,7 +550,8 @@ function fmtNum(n,dec){
 const eur=n=>fmtNum(n,2)+' €';
 const fmtQ=n=>fmtNum(num(n),3).replace(/,?0+$/,'');
 const num=v=>{const x=parseFloat(v);return isNaN(x)?0:x};
-const r2=n=>Math.round((n||0)*100)/100;
+// redondeo a céntimos sin errores de coma flotante: el medio céntimo siempre hacia arriba (1,005 → 1,01)
+const r2=n=>{n=+n||0;const g=n<0?-1:1;return g*Math.round(+(Math.abs(n)*100).toFixed(6))/100};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -458,17 +561,49 @@ const pc=v=>v===null||!Number.isFinite(v)?'—':v.toFixed(1).replace('.',',')+' 
 const newLine=l=>Object.assign({desc:'',ud:'ud',qty:1,price:0,dto:0},l||{});
 const newPart=()=>({id:uid(),titulo:'',cant:1,lines:[newLine()]});
 
+/* ---------- cálculos ---------- */
+// Cada línea se redondea a céntimos y se suman los importes ya redondeados, igual que en el papel.
+// b.calcAnt: presupuestos aceptados antes de la 3.3 que conservan el cálculo antiguo para no descuadrar cobros.
+const pmul=p=>num(p.cant)>0?num(p.cant):1;
+const ptitle=(p,i)=>(p.titulo||'').trim()||'Partida '+(i+1);
+const ANT=b=>!!(b&&b.calcAnt);
+function lineRaw(l){return num(l.qty)*num(l.price)*(1-num(l.dto)/100)}
+function lineTot(l,ant){return ant?lineRaw(l):r2(lineRaw(l))}
+function partUnit(p,ant){const t=p.lines.reduce((a,l)=>a+lineTot(l,ant),0);return ant?t:r2(t)}
+function partCostUnit(p){return p.lines.reduce((s,l)=>s+num(l.cost)*num(l.qty),0)}
+function partTot(p,ant){return ant?partUnit(p,true)*pmul(p):r2(partUnit(p,false)*pmul(p))}
+const hasContent=l=>l.desc||num(l.price);
+function calc(b){
+  b=b||cur;const ant=ANT(b);
+  const cost=b.partidas.reduce((s,p)=>s+partCostUnit(p)*pmul(p),0);
+  const suma=b.partidas.reduce((s,p)=>s+partTot(p,ant),0);
+  if(ant){const dto=suma*num(b.dto)/100,base=suma-dto,iva=base*num(b.iva)/100;return {sub:suma,dto,base,iva,tot:base+iva,cost}}
+  const sub=r2(suma),dto=r2(sub*num(b.dto)/100),base=r2(sub-dto),iva=r2(base*num(b.iva)/100);
+  return {sub,dto,base,iva,tot:r2(base+iva),cost};
+}
+
 /* ---------- datos y migración ---------- */
+const NOTAS_VIEJAS='Presupuesto válido 30 días. Forma de pago: ';
 function migrate(d){
+  const v0=d.version||1;
   d.saved=Array.isArray(d.saved)?d.saved:[];
   d.cat=Array.isArray(d.cat)?d.cat:[];
   d.counter=d.counter||0;
-  d.cfg=Object.assign({empresa:'',nif:'',dir:'',tel:'',email:'',iva:21,margen:30,notas:'Presupuesto válido 30 días. Forma de pago: '},d.cfg||{});
+  d.cfg=Object.assign({empresa:'',nif:'',dir:'',tel:'',email:'',iva:21,margen:30,notas:''},d.cfg||{});
+  if(v0<4&&d.cfg.notas===NOTAS_VIEJAS)d.cfg.notas=''; // el texto de serie se quita; si lo cambiaste, se respeta
+  if(v0<4)[...d.saved,d.cur].forEach(b=>{if(b&&b.notas===NOTAS_VIEJAS)b.notas=''}); // igual en cada presupuesto: solo si es exactamente el de serie
   d.saved.forEach(fix);
   if(d.cur){
     // el presupuesto en pantalla de la versión antigua no tenía id: si era uno guardado, se enlaza con él
     if(!d.cur.id){const m=d.saved.find(s=>s.num===d.cur.num);if(m)d.cur.id=m.id}
     fix(d.cur);
+  }
+  if(v0<4){
+    // los ya aceptados / en obra / terminados conservan su total de antes si el redondeo nuevo lo cambiaría
+    const difiere=b=>Math.abs(r2(calc(Object.assign({},b,{calcAnt:true})).tot)-calc(Object.assign({},b,{calcAnt:false})).tot)>=0.005;
+    const act=b=>['Aceptado','En obra','Terminado'].includes(b.estado);
+    d.saved.forEach(b=>{if(act(b)&&difiere(b))b.calcAnt=true});
+    if(d.cur){const m=d.saved.find(x=>x.id===d.cur.id);if(m?m.calcAnt:(act(d.cur)&&difiere(d.cur)))d.cur.calcAnt=true}
   }
   d.version=DATA_VERSION;
   return d;
@@ -479,6 +614,7 @@ function fix(s){
   s.pagos.forEach(p=>{p.id=p.id||uid();if(p.forma===undefined)p.forma=''});
   s.plan=Array.isArray(s.plan)?s.plan:[];s.plan.forEach(p=>{p.id=p.id||uid()});
   s.modo=s.modo||'detalle';
+  s.imp=Object.assign({cond:false,firmas:false,resumen:true},s.imp&&typeof s.imp==='object'?s.imp:{});
   if(!Array.isArray(s.partidas)) s.partidas=[{id:uid(),titulo:'',cant:1,lines:Array.isArray(s.lines)?s.lines:[]}];
   delete s.lines;
   if(!s.partidas.length)s.partidas.push(newPart());
@@ -559,28 +695,11 @@ function hd(){
   totals();persist();
 }
 
-/* ---------- cálculos ---------- */
-const pmul=p=>num(p.cant)>0?num(p.cant):1;
-const ptitle=(p,i)=>(p.titulo||'').trim()||'Partida '+(i+1);
-function lineTot(l){return num(l.qty)*num(l.price)*(1-num(l.dto)/100)}
-function partUnit(p){return p.lines.reduce((s,l)=>s+lineTot(l),0)}
-function partCostUnit(p){return p.lines.reduce((s,l)=>s+num(l.cost)*num(l.qty),0)}
-function partTot(p){return partUnit(p)*pmul(p)}
-const hasContent=l=>l.desc||num(l.price);
-function calc(b){
-  b=b||cur;
-  const sub=b.partidas.reduce((s,p)=>s+partTot(p),0);
-  const dto=sub*num(b.dto)/100;
-  const base=sub-dto;
-  const iva=base*num(b.iva)/100;
-  const cost=b.partidas.reduce((s,p)=>s+partCostUnit(p)*pmul(p),0);
-  return {sub,dto,base,iva,tot:base+iva,cost};
-}
 const mg=(venta,coste)=>coste>0?(venta-coste)/coste*100:null; // margen SOBRE COSTE
 
 /* ---------- partidas y líneas ---------- */
 function catPvp(c){
-  if(num(c.coste)>0)return Math.round(num(c.coste)*(1+num(c.margen)/100)*100)/100;
+  if(num(c.coste)>0)return r2(num(c.coste)*(1+num(c.margen)/100));
   return num(c.pvp);
 }
 function renderDL(){
@@ -640,15 +759,45 @@ function pkPick(i){
 function lineHtml(pi,li,l){
   const a=pi+','+li;
   return `<div class="ln">
-    <div class="c-desc"><label class="ml">Descripción</label><input value="${esc(l.desc)}" placeholder="Toca para elegir material o escribe" autocomplete="off" onfocus="ddShow(this,${a})" onblur="ddBlur()" onchange="pick(${a},this.value)" oninput="L(${a}).desc=this.value;persist();ddRender()"></div>
+    <div class="c-desc"><label class="ml">Descripción</label><input lang="es" spellcheck="true" value="${esc(l.desc)}" placeholder="Toca para elegir material o escribe" autocomplete="off" onfocus="ddShow(this,${a})" onblur="ddBlur()" onchange="pick(${a},this.value)" oninput="L(${a}).desc=this.value;persist();ddRender();acBtn(${a})"><button type="button" id="ac${pi}_${li}" class="acat ${enCat(l)?'hide':''}" onclick="acOpen(${a})">＋ Guardar en el catálogo</button></div>
     <div><label class="ml">Ud.</label><input value="${esc(l.ud)}" oninput="L(${a}).ud=this.value;persist()"></div>
     <div><label class="ml">Cant.</label><input type="number" step="any" inputmode="decimal" class="r" value="${esc(l.qty)}" oninput="up(${a},'qty',this.value)"></div>
     <div><label class="ml">Precio ud. €</label><input type="number" step="0.01" inputmode="decimal" class="r" value="${esc(l.price)}" oninput="up(${a},'price',this.value)"></div>
     <div><label class="ml">Dto %</label><input type="number" step="0.01" inputmode="decimal" class="r" value="${num(l.dto)||''}" placeholder="0" oninput="up(${a},'dto',this.value)"></div>
     <div><label class="ml">🔒 Coste ud. €</label><input type="number" step="0.01" inputmode="decimal" class="r pv" value="${num(l.cost)||''}" placeholder="coste" oninput="up(${a},'cost',this.value)"></div>
-    <div class="tot"><label class="ml">Importe</label><span id="lt${pi}_${li}">${eur(lineTot(l))}</span></div>
+    <div class="tot"><label class="ml">Importe</label><span id="lt${pi}_${li}">${eur(lineTot(l,ANT(cur)))}</span></div>
     <div class="c-x"><button class="x" title="Quitar línea" onclick="delLine(${a})">×</button></div>
   </div>`;
+}
+const enCat=l=>!String(l.desc||'').trim()||S.cat.some(c=>norm(c.desc)===norm(l.desc));
+function acBtn(pi,li){const b=document.getElementById('ac'+pi+'_'+li);if(b)b.classList.toggle('hide',enCat(L(pi,li)))}
+let acL=null,acMan=false;
+function acOpen(pi,li){
+  const l=L(pi,li);acL={pi,li};acMan=num(l.price)>0;
+  const co=num(l.cost),pv=num(l.price);
+  document.getElementById('ac-desc').value=l.desc||'';document.getElementById('ac-ud').value=l.ud||'ud';
+  document.getElementById('ac-co').value=co||'';document.getElementById('ac-pv').value=pv||'';
+  document.getElementById('ac-mg').value=co>0&&pv>0?fmg((pv/co-1)*100):S.cfg.margen;
+  document.getElementById('ac').classList.remove('hide');document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById(co>0?'ac-pv':'ac-co').focus(),50);
+}
+function acClose(){document.getElementById('ac').classList.add('hide');document.body.style.overflow='';acL=null}
+function acCalc(k){
+  const co=num(document.getElementById('ac-co').value),pvE=document.getElementById('ac-pv'),mgE=document.getElementById('ac-mg');
+  if(k==='pv')acMan=num(pvE.value)>0;
+  if(k==='mg')acMan=false;
+  if(co>0&&acMan&&num(pvE.value)>0)mgE.value=fmg((num(pvE.value)/co-1)*100);
+  else if(co>0&&k!=='pv')pvE.value=r2(co*(1+num(mgE.value)/100));
+}
+function acSave(){
+  const desc=document.getElementById('ac-desc').value.trim();if(!desc){alert('Pon el nombre del material.');return}
+  if(S.cat.some(c=>norm(c.desc)===norm(desc))){alert('Ya hay un material con ese nombre en el catálogo.');return}
+  const co=num(document.getElementById('ac-co').value),pv=num(document.getElementById('ac-pv').value),m=num(document.getElementById('ac-mg').value);
+  const c={desc,ud:document.getElementById('ac-ud').value.trim()||'ud',coste:co,margen:co>0&&pv>0?(pv/co-1)*100:m,pvp:pv,pvpMan:pv>0};
+  if(co>0&&!(pv>0))c.pvp=catPvp(c);
+  S.cat.unshift(c);
+  if(acL){const l=L(acL.pi,acL.li);if(l){Object.assign(l,{desc,ud:c.ud,fromCat:true});if(co>0)l.cost=co;if(catPvp(c)>0)l.price=catPvp(c)}}
+  acClose();persist();renderLines();toast('✔ «'+desc+'» guardado en el catálogo');
 }
 function renderLines(){
   renderDL();
@@ -657,7 +806,7 @@ function renderLines(){
   <div class="card part">
     <div class="ph">
       <span class="pn">${pi+1}</span>
-      <div class="pt"><label>Partida / trabajo</label><input id="ptit${pi}" value="${esc(p.titulo)}" placeholder="${n>1?'Ej.: Portilla entrada 1,00 x 2,00':'Título (opcional si solo hay una)'}" oninput="cur.partidas[${pi}].titulo=this.value;persist();totals()"></div>
+      <div class="pt"><label>Partida / trabajo</label><input id="ptit${pi}" lang="es" spellcheck="true" value="${esc(p.titulo)}" placeholder="${n>1?'Ej.: Portilla entrada 1,00 x 2,00':'Título (opcional si solo hay una)'}" oninput="cur.partidas[${pi}].titulo=this.value;persist();totals()"></div>
       <div><label>Unidades iguales</label><input type="number" min="1" step="1" inputmode="numeric" class="r" value="${num(p.cant)>0?p.cant:''}" placeholder="1" oninput="upCant(${pi},this.value)"></div>
       <div class="pbtn">
         <button class="ib" title="Subir" onclick="movePart(${pi},-1)" ${pi?'':'disabled'}>↑</button>
@@ -681,14 +830,14 @@ function renderLines(){
 }
 function updPart(pi){
   const p=cur.partidas[pi];if(!p)return;
-  const u=partUnit(p),m=pmul(p),c=partCostUnit(p);
+  const u=partUnit(p,ANT(cur)),m=pmul(p),c=partCostUnit(p),t=partTot(p,ANT(cur));
   const el=document.getElementById('pt'+pi);if(!el)return;
-  el.innerHTML=m>1?`<span class="mut">${eur(u)} por unidad × ${fmtQ(m)} =</span> <b>${eur(u*m)}</b>`:`<span class="mut">Total partida</span> <b>${eur(u)}</b>`;
-  document.getElementById('pp'+pi).textContent=c>0?`🔒 Coste ${eur(c*m)} · Beneficio ${eur((u-c)*m)} · Margen ${pc(mg(u,c))}`:'';
+  el.innerHTML=m>1?`<span class="mut">${eur(u)} por unidad × ${fmtQ(m)} =</span> <b>${eur(t)}</b>`:`<span class="mut">Total partida</span> <b>${eur(t)}</b>`;
+  document.getElementById('pp'+pi).textContent=c>0?`🔒 Coste ${eur(c*m)} · Beneficio ${eur(t-c*m)} · Margen ${pc(mg(u,c))}`:'';
 }
 function up(pi,li,k,v){
   L(pi,li)[k]=num(v);
-  document.getElementById('lt'+pi+'_'+li).textContent=eur(lineTot(L(pi,li)));
+  document.getElementById('lt'+pi+'_'+li).textContent=eur(lineTot(L(pi,li),ANT(cur)));
   updPart(pi);totals();persist();
 }
 function upCant(pi,v){cur.partidas[pi].cant=num(v);updPart(pi);totals();persist()}
@@ -736,7 +885,7 @@ function movePart(pi,d){
 function totals(){
   const r=calc();
   const multi=cur.partidas.length>1;
-  document.getElementById('r-parts').innerHTML=multi?cur.partidas.map((p,i)=>`<div><span>${i+1}. ${esc(ptitle(p,i))}${pmul(p)>1?' × '+fmtQ(pmul(p)):''}</span><span>${eur(partTot(p))}</span></div>`).join(''):'';
+  document.getElementById('r-parts').innerHTML=multi?cur.partidas.map((p,i)=>`<div><span>${i+1}. ${esc(ptitle(p,i))}${pmul(p)>1?' × '+fmtQ(pmul(p)):''}</span><span>${eur(partTot(p,ANT(cur)))}</span></div>`).join(''):'';
   document.getElementById('r-sub').textContent=eur(r.sub);
   document.getElementById('r-subRow').classList.toggle('hide',!r.dto);
   document.getElementById('r-dto').textContent='-'+eur(r.dto);
@@ -746,11 +895,19 @@ function totals(){
   document.getElementById('r-iva').textContent=eur(r.iva);
   document.getElementById('r-tot').textContent=eur(r.tot);
   document.getElementById('s-tot').textContent=eur(r.tot);
+  const ra=document.getElementById('r-ant');ra.classList.toggle('hide',!ANT(cur));
+  if(ANT(cur)){const nt=calc(Object.assign({},cur,{calcAnt:false})).tot;ra.innerHTML=`ⓘ Este presupuesto ya estaba aceptado y conserva el cálculo antiguo para no descuadrar sus cobros. <button class="b g" onclick="usarRedondeoNuevo()">Usar redondeo nuevo (${eur(nt)})</button>`}
   document.getElementById('p-cost').textContent=eur(r.cost)+' (líneas con coste puesto)';
   document.getElementById('p-ben').textContent=eur(r.base-r.cost);
   document.getElementById('p-mar').textContent=r.base>0&&r.cost>0?pc(mg(r.base,r.cost)):'—';
   let sinC=0;cur.partidas.forEach(p=>p.lines.forEach(l=>{if(num(l.price)>0&&!(num(l.cost)>0))sinC++}));
   document.getElementById('p-warn').textContent=sinC?'⚠ '+sinC+' línea(s) sin coste: el beneficio real puede ser menor':'';
+}
+
+function usarRedondeoNuevo(){
+  const a=calc(cur).tot,n=calc(Object.assign({},cur,{calcAnt:false})).tot;
+  if(!confirm('El total pasará de '+eur(a)+' a '+eur(n)+'. Los cobros ya anotados no cambian. Después pulsa Guardar. ¿Seguir?'))return;
+  delete cur.calcAnt;persist();renderLines();
 }
 
 /* ---------- catálogo ---------- */
@@ -760,18 +917,24 @@ function renderCat(){
   document.getElementById('cat-empty').classList.toggle('hide',rows.length>0||!S.cat.length);
   document.getElementById('cat').innerHTML=rows.map(({c,i})=>`
   <div class="cr">
-    <div class="c-desc"><label class="ml">Material</label><input value="${esc(c.desc)}" placeholder="Nombre del material" oninput="S.cat[${i}].desc=this.value;persist()"></div>
+    <div class="c-desc"><label class="ml">Material</label><input lang="es" spellcheck="true" value="${esc(c.desc)}" placeholder="Nombre del material" oninput="S.cat[${i}].desc=this.value;persist()"></div>
     <div class="c-ud"><label class="ml">Ud.</label><input value="${esc(c.ud)}" oninput="S.cat[${i}].ud=this.value;persist()"></div>
     <div><label class="ml">Coste €</label><input type="number" step="0.01" inputmode="decimal" value="${num(c.coste)||''}" oninput="cu(${i},'coste',this.value)" class="r"></div>
-    <div><label class="ml">Margen %</label><input type="number" step="0.1" inputmode="decimal" id="mg${i}" value="${num(c.margen)||''}" oninput="cu(${i},'margen',this.value)" class="r"></div>
+    <div><label class="ml">Margen %</label><input type="number" step="0.1" inputmode="decimal" id="mg${i}" value="${num(c.margen)?fmg(c.margen):''}" oninput="cu(${i},'margen',this.value)" class="r"></div>
     <div><label class="ml">PVP €</label><input type="number" step="0.01" inputmode="decimal" id="pv${i}" value="${catPvp(c)||''}" oninput="cu(${i},'pvp',this.value)" class="r" style="font-weight:700"></div>
     <div class="c-x"><button class="x" title="Borrar" onclick="delCat(${i})">×</button></div>
   </div>`).join('');
 }
+const fmg=m=>Math.round(num(m)*10)/10;
+// Si pones compra y venta, el margen se calcula solo (se guarda exacto para que el PVP no se mueva ni un céntimo).
+// Si pones compra y margen, se calcula la venta.
 function cu(i,k,v){
-  const c=S.cat[i];c[k]=num(v);
-  if(k==='pvp'&&num(c.coste)>0&&num(v)>0){c.margen=Math.round((num(v)/num(c.coste)-1)*1000)/10;document.getElementById('mg'+i).value=c.margen}
-  else if(k!=='pvp'&&num(c.coste)>0){document.getElementById('pv'+i).value=catPvp(c)}
+  const c=S.cat[i];c[k]=num(v);const co=num(c.coste),mgEl=document.getElementById('mg'+i),pvEl=document.getElementById('pv'+i);
+  if(k==='pvp'){c.pvpMan=num(v)>0;if(co>0&&num(v)>0){c.margen=(num(v)/co-1)*100;mgEl.value=fmg(c.margen)}}
+  else if(k==='coste'){
+    if(co>0&&c.pvpMan&&num(c.pvp)>0){c.margen=(num(c.pvp)/co-1)*100;mgEl.value=fmg(c.margen)}
+    else if(co>0){c.pvp=catPvp(c);pvEl.value=c.pvp}
+  }else if(k==='margen'){c.pvpMan=false;if(co>0){c.pvp=catPvp(c);pvEl.value=c.pvp}}
   persist();
 }
 function addCat(){S.cat.unshift({desc:'',ud:'ud',coste:0,margen:S.cfg.margen,pvp:0});document.getElementById('filtro').value='';persist();renderCat();document.querySelector('#cat input').focus();toast('Material añadido arriba')}
@@ -799,7 +962,7 @@ function statsOf(s){
   let cs=0,cn=0,sin=0;const det=[];const multi=s.partidas.length>1;
   s.partidas.forEach((p,pi)=>{const m=pmul(p);p.lines.forEach(l=>{
     if(!hasContent(l))return;
-    const q=num(l.qty)*m,sv=num(l.cost),now=costeActual(l),v=lineTot(l)*m,pt=multi||m>1?ptitle(p,pi)+(m>1?' ×'+fmtQ(m):''):'';
+    const q=num(l.qty)*m,sv=num(l.cost),now=costeActual(l),v=lineTot(l,ANT(s))*m,pt=multi||m>1?ptitle(p,pi)+(m>1?' ×'+fmtQ(m):''):'';
     if(!(sv>0)&&now===null){sin++;det.push({l,q,v,pt,sv:null,now:null});return}
     const svE=sv>0?sv:now,nowE=now!==null?now:sv;
     cs+=svE*q;cn+=nowE*q;
@@ -910,61 +1073,174 @@ function renderSav(){
     </div>`}).join('');
 }
 function abrir(i){if(!avisoCambios())return;cur=fix(clone(S.saved[i]));persist();setHead();tab('pres')}
-function duplicar(i){if(!avisoCambios())return;cur=fix(clone(S.saved[i]));cur.id=uid();cur.num=nextNum();cur.estado='Pendiente';cur.pagos=[];cur.gastos=[];cur.fecha=hoy();persist();setHead();tab('pres')}
+function duplicar(i){if(!avisoCambios())return;cur=fix(clone(S.saved[i]));cur.id=uid();cur.num=nextNum();cur.estado='Pendiente';delete cur.calcAnt;cur.pagos=[];cur.gastos=[];cur.fecha=hoy();persist();setHead();tab('pres')}
 function borrar(i){if(confirm('¿Borrar el presupuesto '+S.saved[i].num+'?')){openDet.clear();S.saved.splice(i,1);persist();rr()}}
 function nuevo(){
   if(!confirm('¿Empezar un presupuesto nuevo? (guarda antes el actual si lo necesitas)'))return;
   cur=blank();persist();setHead();renderLines();
 }
 
-/* ---------- imprimir ---------- */
-function imprimir(){
-  hd();
-  const b=cur,r=calc(b),c=S.cfg;
-  const parts=b.partidas.map((p,i)=>({p,i,lines:p.lines.filter(hasContent)})).filter(o=>o.lines.length);
-  const conTitulos=parts.length>1||parts.some(o=>o.p.titulo.trim()||pmul(o.p)>1);
-  const lineRows=ls=>ls.map(l=>`<tr><td>${esc(l.desc)}</td><td>${esc(l.ud)}</td><td class="n">${fmtQ(l.qty)}</td><td class="n">${eur(num(l.price))}</td><td class="n">${num(l.dto)?fmtQ(l.dto)+' %':''}</td><td class="n">${eur(lineTot(l))}</td></tr>`).join('');
-  const thead='<thead><tr><th>Descripción</th><th>Ud.</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Dto</th><th class="n">Importe</th></tr></thead>';
+/* ---------- imprimir y vista previa ---------- */
+const SPA=' lang="es" spellcheck="true"';
+const nstr=v=>{const n=num(v);return n?String(n).replace('.',','):''};
+const pnum=v=>{v=String(v??'').trim().replace(/\s/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return num(v)};
+const vis=c=>c?'':' style="display:none"';
+const incl=p=>p.lines.filter(hasContent).map(l=>l.desc).filter(Boolean).join(', ');
+function empHtml(){const c=S.cfg;return [c.empresa?`<b style="font-size:14px">${esc(c.empresa)}</b>`:'',c.nif?'NIF: '+esc(c.nif):'',esc(c.dir),[c.tel,c.email].filter(Boolean).map(esc).join(' · ')].filter(Boolean).join('<br>')}
+// ed=true: la vista previa con campos editables (nada de esto llega nunca al papel)
+function docHtml(b,ed){
+  const c=S.cfg,ant=ANT(b),r=calc(b),imp=b.imp||{};
+  const TA=(pth,val,ph)=>`<textarea class="e" rows="1" data-p="${pth}"${SPA} placeholder="${esc(ph||'')}">${esc(val)}</textarea>`;
+  const IN=(pth,val,cls,ph)=>`<input class="e ${cls||''}" data-p="${pth}" value="${esc(val)}" placeholder="${esc(ph||'')}" autocomplete="off"${SPA}>`;
+  const NU=(pth,val,ph)=>`<input class="e en" data-p="${pth}" data-n="1" inputmode="decimal" value="${nstr(val)}" placeholder="${ph||'0'}" autocomplete="off">`;
+  const C=(k,v)=>`<span data-c="${k}">${v}</span>`;
+  const parts=b.partidas.map((p,i)=>({p,i,lines:p.lines.map((l,j)=>({l,j})).filter(o=>ed||hasContent(o.l))})).filter(o=>ed||o.lines.length);
+  const conTit=ed||parts.length>1||parts.some(o=>o.p.titulo.trim()||pmul(o.p)>1);
+  const nro=(o,k)=>ed?o.i+1:k+1;
+  const tit=o=>ed?TA('p.'+o.i+'.titulo',o.p.titulo,'Partida '+(o.i+1)+' · escribe el título'):esc(ptitle(o.p,o.i));
+  const thead=`<thead><tr><th>Descripción</th><th>Ud.</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Dto</th><th class="n">Importe</th>${ed?'<th></th>':''}</tr></thead>`;
+  const row=(x,i)=>{const l=x.l,k=i+'.'+x.j;return `<tr${ed&&!hasContent(l)?' class="vacia"':''}>`+
+    `<td class="cd" data-l="Descripción">${ed?TA('l.'+k+'.desc',l.desc,'Descripción'):esc(l.desc)}</td>`+
+    `<td data-l="Ud.">${ed?IN('l.'+k+'.ud',l.ud):esc(l.ud)}</td>`+
+    `<td class="n" data-l="Cant.">${ed?NU('l.'+k+'.qty',l.qty):fmtQ(l.qty)}</td>`+
+    `<td class="n" data-l="Precio €">${ed?NU('l.'+k+'.price',l.price):eur(num(l.price))}</td>`+
+    `<td class="n" data-l="Dto %">${ed?NU('l.'+k+'.dto',l.dto):(num(l.dto)?fmtQ(l.dto)+' %':'')}</td>`+
+    `<td class="n ci" data-l="Importe">${C('lt.'+k,eur(lineTot(l,ant)))}</td>`+
+    (ed?`<td class="cx"><button type="button" class="x" data-a="dl" data-i="${i}" data-j="${x.j}" title="Borrar línea">×</button></td>`:'')+'</tr>'};
+  const tabla=o=>`<table class="lt">${thead}<tbody>${o.lines.map(x=>row(x,o.i)).join('')}</tbody></table>`;
+  const botones=o=>ed?`<div class="pv-add"><button type="button" class="b g" data-a="al" data-i="${o.i}">+ Línea</button><button type="button" class="b g del" data-a="dp" data-i="${o.i}">🗑 Borrar partida</button></div>`:'';
   let cuerpo='';
-  if(b.modo==='partidas'&&conTitulos){
-    cuerpo=`<table style="margin-top:14px"><thead><tr><th style="width:30px">Nº</th><th>Descripción</th><th class="n">Uds.</th><th class="n">Precio ud.</th><th class="n">Importe</th></tr></thead><tbody>${
-      parts.map((o,k)=>`<tr><td>${k+1}</td><td><b>${esc(ptitle(o.p,o.i))}</b><div class="inc">Incluye: ${o.lines.map(l=>esc(l.desc)).filter(Boolean).join(', ')}</div></td><td class="n">${fmtQ(pmul(o.p))}</td><td class="n">${eur(partUnit(o.p))}</td><td class="n"><b>${eur(partTot(o.p))}</b></td></tr>`).join('')
+  if(b.modo==='partidas'&&conTit){
+    cuerpo=`<table class="tp" style="margin-top:14px"><thead><tr><th style="width:30px">Nº</th><th>Descripción</th><th class="n">Uds.</th><th class="n">Precio ud.</th><th class="n">Importe</th></tr></thead><tbody>${
+      parts.map((o,k)=>`<tr><td>${nro(o,k)}</td><td class="tpd"><b>${tit(o)}</b><div class="inc">Incluye: ${C('inc.'+o.i,esc(incl(o.p)))}</div>${ed?`<details data-d="${esc(o.p.id)}"${pvOpen.has(o.p.id)?' open':''}><summary>✏️ Líneas de esta partida (no salen en el papel)</summary>${tabla(o)}${botones(o)}</details>`:''}</td><td class="n" data-l="Uds.">${ed?NU('p.'+o.i+'.cant',pmul(o.p),'1'):fmtQ(pmul(o.p))}</td><td class="n" data-l="Precio ud.">${C('pu.'+o.i,eur(partUnit(o.p,ant)))}</td><td class="n" data-l="Importe"><b>${C('pt.'+o.i,eur(partTot(o.p,ant)))}</b></td></tr>`).join('')
     }</tbody></table>`;
-  }else if(conTitulos){
-    cuerpo=parts.map((o,k)=>{const m=pmul(o.p),u=partUnit(o.p);return `<div class="pd-part">
-      <div class="pd-ph"><span>${k+1}. ${esc(ptitle(o.p,o.i))}</span><span>${m>1?fmtQ(m)+' unidades':''}</span></div>
-      <table>${thead}<tbody>${lineRows(o.lines)}</tbody></table>
-      <div class="pd-pt">${m>1?`Precio por unidad ${eur(u)} × ${fmtQ(m)} = <b>${eur(u*m)}</b>`:`Total partida: <b>${eur(u)}</b>`}</div>
+  }else if(conTit){
+    cuerpo=parts.map((o,k)=>{const i=o.i,m=pmul(o.p);return `<div class="pd-part">
+      <div class="pd-ph"><span class="pd-pht">${nro(o,k)}. ${tit(o)}</span><span>${ed?`<label class="pc">Unidades iguales ${NU('p.'+i+'.cant',m,'1')}</label>`:(m>1?fmtQ(m)+' unidades':'')}</span></div>
+      ${tabla(o)}
+      <div class="pd-pt"><span data-s="m.${i}"${vis(m>1)}>Precio por unidad ${C('pu.'+i,eur(partUnit(o.p,ant)))} × ${C('pm.'+i,fmtQ(m))} = </span><span data-h="m.${i}"${vis(!(m>1))}>Total partida: </span><b>${C('pt.'+i,eur(partTot(o.p,ant)))}</b></div>
+      ${botones(o)}
     </div>`}).join('');
-    if(parts.length>1)cuerpo+=`<div class="pd-part"><div class="pd-ph"><span>Resumen por partidas</span><span></span></div><table><tbody>${
-      parts.map((o,k)=>`<tr><td>${k+1}. ${esc(ptitle(o.p,o.i))}</td><td class="n">${pmul(o.p)>1?fmtQ(pmul(o.p))+' × '+eur(partUnit(o.p)):''}</td><td class="n" style="width:110px">${eur(partTot(o.p))}</td></tr>`).join('')}</tbody></table></div>`;
+    if(parts.length>1&&imp.resumen)cuerpo+=`<div class="pd-part"><div class="pd-ph"><span>Resumen por partidas</span><span></span></div><table class="rs"><tbody>${
+      parts.map((o,k)=>`<tr><td>${nro(o,k)}. ${C('tt.'+o.i,esc(ptitle(o.p,o.i)))}</td><td class="n"><span data-s="m.${o.i}"${vis(pmul(o.p)>1)}>${C('pm.'+o.i,fmtQ(pmul(o.p)))} × ${C('pu.'+o.i,eur(partUnit(o.p,ant)))}</span></td><td class="n" style="width:110px">${C('pt.'+o.i,eur(partTot(o.p,ant)))}</td></tr>`).join('')}</tbody></table></div>`;
   }else{
-    cuerpo=`<table style="margin-top:14px">${thead}<tbody>${lineRows(parts.length?parts[0].lines:[])}</tbody></table>`;
+    cuerpo=`<table class="lt" style="margin-top:14px">${thead}<tbody>${(parts.length?parts[0].lines:[]).map(x=>row(x,parts[0].i)).join('')}</tbody></table>`;
   }
-  const emp=[c.empresa?`<b style="font-size:14px">${esc(c.empresa)}</b>`:'',c.nif?'NIF: '+esc(c.nif):'',esc(c.dir),[c.tel,c.email].filter(Boolean).map(esc).join(' · ')].filter(Boolean).join('<br>');
-  document.getElementById('print').innerHTML=`
+  if(ed)cuerpo+=`<button type="button" class="addp" data-a="ap">+ Añadir otra partida</button>`;
+  const ct=[b.tel,b.email].filter(Boolean).map(esc).join(' · ');
+  const cli=ed?`<b>Cliente:</b> ${IN('h.cliente',b.cliente,'ecli','Nombre del cliente')}${ct?' · '+ct:''}${b.dircli?'<br><b>Dirección:</b> '+esc(b.dircli):''}${b.obra?'<br><b>Obra:</b> '+esc(b.obra):''}`:cliHtml(b);
+  const notas=String(b.notas||'');
+  return `
   <div class="pd-head">
-    <div class="pd-emp">${logoHtml()}<div>${emp}</div></div>
-    <div class="pd-doc"><div class="pd-tit">PRESUPUESTO</div><div>Nº <b>${esc(b.num)}</b></div><div>Fecha: ${fmtD(b.fecha)}</div></div>
+    <div class="pd-emp">${logoHtml()}<div>${empHtml()}</div></div>
+    <div class="pd-doc"><div class="pd-tit">PRESUPUESTO</div><div>Nº <b>${ed?IN('h.num',b.num):esc(b.num)}</b></div><div>Fecha: ${ed?`<input class="e" type="date" data-p="h.fecha" value="${esc(b.fecha)}">`:fmtD(b.fecha)}</div></div>
   </div>
-  <div class="pd-cli">${cliHtml(b)}</div>
+  <div class="pd-cli">${cli}</div>
   ${cuerpo}
+  ${ed?`<div class="pv-ivd"><label>Descuento global % ${NU('h.dto',b.dto)}</label><label>IVA % ${NU('h.iva',b.iva)}</label></div>`:''}
   <div class="pd-tot">
-    ${r.dto?`<div><span>Suma</span><span>${eur(r.sub)}</span></div><div><span>Descuento ${fmtQ(b.dto)} %</span><span>-${eur(r.dto)}</span></div>`:''}
-    <div><span>Base imponible</span><span>${eur(r.base)}</span></div>
-    <div><span>IVA ${fmtQ(b.iva)} %</span><span>${eur(r.iva)}</span></div>
-    <div class="big"><span>TOTAL</span><span>${eur(r.tot)}</span></div>
+    <div data-s="dto"${vis(r.dto)}><span>Suma</span>${C('sub',eur(r.sub))}</div>
+    <div data-s="dto"${vis(r.dto)}><span>Descuento ${C('dtoP',fmtQ(b.dto))} %</span><span>-${C('dto',eur(r.dto))}</span></div>
+    <div><span>Base imponible</span>${C('base',eur(r.base))}</div>
+    <div><span>IVA ${C('ivaP',fmtQ(b.iva))} %</span>${C('iva',eur(r.iva))}</div>
+    <div class="big"><span>TOTAL</span>${C('tot',eur(r.tot))}</div>
   </div>
-  ${b.notas?`<div class="pd-notas"><b>Condiciones:</b><br>${esc(b.notas)}</div>`:''}
-  <div class="pd-firma"><div>Conforme el cliente (firma y fecha)</div><div>${c.empresa?esc(c.empresa):'Firma'}</div></div>`;
+  ${imp.cond&&(ed||notas.trim())?`<div class="pd-notas"><b>Condiciones:</b><br>${ed?TA('h.notas',notas,'Escribe aquí las condiciones. Si lo dejas vacío no sale nada en el papel.'):esc(notas)}</div>`:''}
+  ${imp.firmas?`<div class="pd-firma"><div>Conforme el cliente (firma y fecha)</div><div>${c.empresa?esc(c.empresa):'Firma'}</div></div>`:''}`;
+}
+// la hoja: cabecera y pie vacíos que se repiten en cada página = márgenes en todas las páginas
+function setPrint(html,title){
+  document.getElementById('print').innerHTML=`<table class="pg"><thead><tr><td><div class="pg-sp"></div></td></tr></thead><tfoot><tr><td><div class="pg-sp"></div></td></tr></tfoot><tbody><tr><td>${html}</td></tr></tbody></table>`;
+  const t0=document.title,back=()=>{document.title=t0;removeEventListener('afterprint',back)};
+  document.title=title||'Documento'; // nombre del PDF: solo el número, nunca el cliente
+  addEventListener('afterprint',back);
   setTimeout(()=>window.print(),50);
 }
+function imprimir(){setPrint(docHtml(cur,false),'Presupuesto '+(cur.num||''))}
+
+let pvSnap=null,pvEd=true;const pvOpen=new Set();
+const pvAbierta=()=>!document.getElementById('pv').classList.contains('hide');
+function abrirPrevia(){
+  hd(); // lo escrito en la ficha pasa al presupuesto
+  pvSnap=clone(cur);pvEd=true;pvOpen.clear();
+  document.getElementById('pv').classList.remove('hide');document.body.style.overflow='hidden';
+  try{history.pushState({pv:1},'')}catch(e){}
+  pvVista(true);document.getElementById('pv-sc').scrollTop=0;
+}
+function pvCerrar(){document.getElementById('pv').classList.add('hide');document.body.style.overflow='';setHead();renderLines()}
+function pvVolver(){if(history.state&&history.state.pv)history.back();else pvCerrar()}
+addEventListener('popstate',()=>{if(pvAbierta())pvCerrar()}); // botón «atrás» del móvil
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pvAbierta())pvVolver()});
+addEventListener('resize',()=>{if(pvAbierta())pvFit()});
+function pvVista(ed){
+  pvEd=ed;document.getElementById('pvm-ed').classList.toggle('on',ed);document.getElementById('pvm-pa').classList.toggle('on',!ed);
+  document.getElementById('pv-hint').textContent=ed?'Toca cualquier texto o número para cambiarlo. Los importes y totales se calculan solos. Lo marcado en naranja punteado y los botones no salen en el papel.':'Así sale en el papel (A4).';
+  pvRender();
+}
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+function pvRender(){
+  const sc=document.getElementById('pv-sc'),d=document.getElementById('pv-doc'),y=sc.scrollTop;
+  d.innerHTML=docHtml(cur,pvEd);
+  ['cond','firmas','resumen'].forEach(k=>document.getElementById('pvo-'+k).checked=!!cur.imp[k]);
+  document.getElementById('pvo-modo').value=cur.modo;
+  pvFit();d.querySelectorAll('textarea.e').forEach(grow);pvCalc();pvFit();sc.scrollTop=y;
+}
+function pvFit(){
+  const sc=document.getElementById('pv-sc'),w=document.getElementById('pv-wrap'),d=document.getElementById('pv-doc');
+  const W=794,av=sc.clientWidth-20,fluid=pvEd&&av<W;
+  d.classList.toggle('fluid',fluid);
+  if(fluid){d.style.transform='';w.style.width='';w.style.height='';return}
+  const k=Math.min(1,av/W);d.style.transform=k<1?'scale('+k+')':'';w.style.width=(W*k)+'px';w.style.height=(d.offsetHeight*k)+'px';
+}
+function pvCalc(){
+  const b=cur,ant=ANT(b),r=calc(b),d=document.getElementById('pv-doc');
+  const v={sub:eur(r.sub),dto:eur(r.dto),base:eur(r.base),iva:eur(r.iva),tot:eur(r.tot),dtoP:fmtQ(b.dto),ivaP:fmtQ(b.iva)},cd={dto:r.dto>0};
+  b.partidas.forEach((p,i)=>{v['pu.'+i]=eur(partUnit(p,ant));v['pt.'+i]=eur(partTot(p,ant));v['pm.'+i]=fmtQ(pmul(p));v['tt.'+i]=ptitle(p,i);v['inc.'+i]=incl(p);cd['m.'+i]=pmul(p)>1;
+    p.lines.forEach((l,j)=>v['lt.'+i+'.'+j]=eur(lineTot(l,ant)))});
+  d.querySelectorAll('[data-c]').forEach(e=>{const x=v[e.dataset.c];if(x!==undefined&&e.textContent!==x)e.textContent=x});
+  d.querySelectorAll('[data-s]').forEach(e=>e.style.display=cd[e.dataset.s]?'':'none');
+  d.querySelectorAll('[data-h]').forEach(e=>e.style.display=cd[e.dataset.h]?'none':'');
+  document.getElementById('pv-tot').textContent=eur(r.tot);
+  const st=document.getElementById('pv-st'),sg=sinGuardar();st.textContent=sg?'● sin guardar':'✔ guardado';st.style.color=sg?'#fdba74':'#86efac';
+}
+(function(){
+  const d=document.getElementById('pv-doc');
+  d.addEventListener('input',e=>{
+    const el=e.target,pth=el.dataset&&el.dataset.p;if(!pth)return;
+    const a=pth.split('.'),val=el.dataset.n?pnum(el.value):el.value;
+    if(a[0]==='h')cur[a[1]]=val;
+    else if(a[0]==='p'){const p=cur.partidas[+a[1]];if(p)p[a[2]]=val}
+    else if(a[0]==='l'){const p=cur.partidas[+a[1]],l=p&&p.lines[+a[2]];if(l)l[a[3]]=val}
+    if(el.tagName==='TEXTAREA')grow(el);
+    persist();pvCalc();
+  });
+  d.addEventListener('click',e=>{
+    const bt=e.target.closest('[data-a]');if(!bt)return;
+    const a=bt.dataset.a,i=+bt.dataset.i,j=+bt.dataset.j,P=cur.partidas;let foco=null;
+    if(a==='dl'){P[i].lines.splice(j,1);if(!P[i].lines.length)P[i].lines.push(newLine())}
+    else if(a==='al'){P[i].lines.push(newLine());pvOpen.add(P[i].id);foco=`[data-p="l.${i}.${P[i].lines.length-1}.desc"]`}
+    else if(a==='dp'){if(P[i].lines.some(hasContent)&&!confirm('¿Borrar la partida «'+ptitle(P[i],i)+'» con todas sus líneas?'))return;P.splice(i,1);if(!P.length)P.push(newPart())}
+    else if(a==='ap'){P.push(newPart());foco=`[data-p="p.${P.length-1}.titulo"]`}
+    persist();pvRender();
+    if(foco){const f=d.querySelector(foco);if(f){f.focus();f.scrollIntoView({block:'center'})}}
+  });
+  d.addEventListener('toggle',e=>{const x=e.target;if(x.dataset&&x.dataset.d){x.open?pvOpen.add(x.dataset.d):pvOpen.delete(x.dataset.d);pvFit()}},true);
+})();
+function pvOpt(k,v){cur.imp[k]=!!v;persist();pvRender()}
+function pvModo(v){cur.modo=v;persist();pvRender()}
+function pvDeshacer(){
+  if(!pvSnap)return;
+  if(JSON.stringify(cur)===JSON.stringify(pvSnap)){toast('No hay cambios que deshacer');return}
+  if(!confirm('¿Volver a dejarlo como estaba al abrir la vista previa?'))return;
+  cur=clone(pvSnap);persist();pvRender();toast('↶ Cambios deshechos');
+}
+function pvGuardar(){setHead();guardar();pvCalc()}
 
 function imprimirCobros(i){
   const b=S.saved[i],x=statsOf(b),c=S.cfg,pend=Math.max(x.tot-x.pag,0);
   const emp=[c.empresa?`<b style="font-size:14px">${esc(c.empresa)}</b>`:'',c.nif?'NIF: '+esc(c.nif):'',esc(c.dir),[c.tel,c.email].filter(Boolean).map(esc).join(' · ')].filter(Boolean).join('<br>');
   const pagos=b.pagos.filter(p=>num(p.importe)).slice().sort((a,z)=>String(a.fecha).localeCompare(String(z.fecha)));
-  document.getElementById('print').innerHTML=`
+  setPrint(`
   <div class="pd-head">
     <div class="pd-emp">${logoHtml()}<div>${emp}</div></div>
     <div class="pd-doc"><div class="pd-tit">ESTADO DE COBROS</div><div>Presupuesto Nº <b>${esc(b.num)}</b> · ${fmtD(b.fecha)}</div><div>A fecha ${fmtD(hoy())}</div></div>
@@ -976,8 +1252,7 @@ function imprimirCobros(i){
     <div><span>Total presupuesto (IVA incl.)</span><span>${eur(x.tot)}</span></div>
     <div><span>Entregado a cuenta</span><span>-${eur(x.pag)}</span></div>
     <div class="big"><span>PENDIENTE</span><span>${eur(pend)}</span></div>
-  </div>`;
-  setTimeout(()=>window.print(),50);
+  </div>`,'Estado de cobros '+b.num);
 }
 
 /* ---------- dinero: obras aceptadas ---------- */
@@ -1099,7 +1374,7 @@ function imprimirRecibo(i,j){
   if(!p.recibo){const y=String(p.fecha||hoy()).slice(0,4);S.reciboN=(S.reciboN||0)+1;p.recibo='R-'+y+'-'+String(S.reciboN).padStart(3,'0');persist()}
   const hasta=b.pagos.filter(q=>num(q.importe)&&(String(q.fecha)<String(p.fecha)||(q.fecha===p.fecha&&b.pagos.indexOf(q)<=j))).reduce((a,q)=>a+num(q.importe),0);
   const emp=[c.empresa?`<b style="font-size:14px">${esc(c.empresa)}</b>`:'',c.nif?'NIF: '+esc(c.nif):'',esc(c.dir),[c.tel,c.email].filter(Boolean).map(esc).join(' · ')].filter(Boolean).join('<br>');
-  document.getElementById('print').innerHTML=`
+  setPrint(`
   <div class="pd-head">
     <div class="pd-emp">${logoHtml()}<div>${emp}</div></div>
     <div class="pd-doc"><div class="pd-tit">RECIBO</div><div>Nº <b>${esc(p.recibo)}</b></div><div>Fecha: ${fmtD(p.fecha)}</div></div>
@@ -1113,8 +1388,7 @@ function imprimirRecibo(i,j){
     <div><span>Cobrado hasta este recibo</span><span>${eur(hasta)}</span></div>
     <div class="big"><span>PENDIENTE</span><span>${eur(Math.max(x.tot-hasta,0))}</span></div>
   </div>
-  <div class="pd-firma"><div>Recibí (firma${c.empresa?' · '+esc(c.empresa):''})</div><div></div></div>`;
-  setTimeout(()=>window.print(),50);
+  <div class="pd-firma"><div>Recibí (firma${c.empresa?' · '+esc(c.empresa):''})</div><div></div></div>`,'Recibo '+p.recibo);
 }
 
 function cliHtml(b){
@@ -1180,7 +1454,7 @@ async function exportarExcel(){
     ...S.saved.map(s=>{const x=statsOf(s);return [s.num,fmtD(s.fecha),s.cliente,s.tel,s.obra,s.estado,s.partidas.length,r2(x.base),r2(x.tot-x.base),r2(x.tot),r2(x.pag),r2(Math.max(x.tot-x.pag,0)),r2(x.cs),x.nG?r2(x.gas):'']})],
     [10,11,24,16,28,11,8,12,10,12,11,11,11,11]);
   const lin=[['Nº presupuesto','Cliente','Partida','Uds. partida','Descripción','Ud.','Cant.','Precio ud.','Dto %','Importe (por las uds.)','Coste ud.']];
-  S.saved.forEach(s=>s.partidas.forEach((p,pi)=>p.lines.filter(hasContent).forEach(l=>lin.push([s.num,s.cliente,ptitle(p,pi),pmul(p),l.desc,l.ud,num(l.qty),num(l.price),num(l.dto)||'',r2(lineTot(l)*pmul(p)),num(l.cost)||'']))));
+  S.saved.forEach(s=>s.partidas.forEach((p,pi)=>p.lines.filter(hasContent).forEach(l=>lin.push([s.num,s.cliente,ptitle(p,pi),pmul(p),l.desc,l.ud,num(l.qty),num(l.price),num(l.dto)||'',r2(lineTot(l,ANT(s))*pmul(p)),num(l.cost)||'']))));
   add('Partidas y líneas',lin,[10,22,24,8,34,6,8,10,7,14,10]);
   add('Catálogo',[['Material','Ud','Coste','Margen','PVP'],...S.cat.map(c=>[c.desc,c.ud,num(c.coste)||'',num(c.margen)||'',catPvp(c)||''])],[40,8,10,9,10]);
   add('Cobros',[['Nº presupuesto','Cliente','Fecha','Concepto','Importe (con IVA)','Forma de pago','Recibo'],...S.saved.flatMap(s=>s.pagos.map(p=>[s.num,s.cliente,fmtD(p.fecha),p.concepto,num(p.importe),p.forma||'',p.recibo||'']))],[10,22,11,20,12,14,12]);
