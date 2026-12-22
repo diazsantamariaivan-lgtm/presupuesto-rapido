@@ -544,7 +544,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.4';
+const APP_VERSION='3.4.1';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -1637,7 +1637,11 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').then(reg=>{
     if(reg.waiting&&navigator.serviceWorker.controller)avisoNueva(reg.waiting);
     reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)avisoNueva(w)})});
-    setInterval(()=>reg.update().catch(()=>{}),60*60*1000);
+    // busca versión nueva cada 15 min y cada vez que vuelves a la app (ventana o pestaña que estaba en segundo plano)
+    let ult=Date.now();const mira=()=>{if(Date.now()-ult<60000)return;ult=Date.now();reg.update().catch(()=>{})};
+    setInterval(()=>{ult=0;mira()},15*60*1000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)mira()});
+    addEventListener('focus',mira);
   }).catch(()=>{});
   let recargado=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recargado||!quiereActualizar)return;recargado=true;location.reload()}); // solo al pulsar «Actualizar», nunca por sorpresa
