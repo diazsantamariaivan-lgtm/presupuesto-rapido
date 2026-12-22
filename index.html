@@ -73,10 +73,13 @@
   .ib:hover{background:#f3f4f6}
   .ib:disabled{opacity:.3;cursor:default}
   .ib.del{color:#b91c1c}
-  .lh,.ln{display:grid;grid-template-columns:minmax(150px,1fr) 62px 76px 96px 64px 96px 104px 36px;gap:5px;align-items:center}
+  .lh,.ln{display:grid;grid-template-columns:minmax(150px,1fr) 62px 76px 96px 64px 96px 104px 104px;gap:5px;align-items:center}
   .lh{font-size:11px;text-transform:uppercase;color:var(--mut);font-weight:700;border-bottom:2px solid var(--line);padding:4px 0}
   .lh .ph-priv{background:var(--priv);padding:2px}
-  .ln{padding:4px 0;border-bottom:1px solid #f0eee9;position:relative}
+  .ln{padding:4px 0;border-bottom:1px solid #f0eee9;position:relative;transition:background .6s}
+  .ln .c-x{display:flex;gap:2px;justify-content:flex-end}
+  .ib.mv{min-width:32px;height:32px;padding:0;font-size:16px}
+  .ln.movida,.pd tr.movida td{background:#fde7d8}
   .ml{display:none}
   .pfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);align-items:center}
   .ptot{font-size:16px;margin-left:auto;text-align:right}
@@ -94,8 +97,9 @@
     input,select,textarea{font-size:16px}
     .lh{display:none}
     .ln{grid-template-columns:1fr 1fr 1fr;padding:10px 0;border-bottom:2px solid var(--line);gap:6px 8px}
-    .ln .c-desc{grid-column:1/-1;padding-right:40px}
-    .ln .c-x{position:absolute;top:6px;right:0}
+    .ln .c-desc{grid-column:1/-1}
+    .ln .c-desc .ml{min-height:34px;display:flex;align-items:center}
+    .ln .c-x{position:absolute;top:8px;right:0}
     .ln .tot{align-self:end;padding:8px 0;font-size:16px}
     .ml{display:block;font-size:11px}
     .ph{grid-template-columns:32px 1fr 96px}
@@ -284,15 +288,17 @@
   #pv-doc:not(.fluid) table.lt td:nth-child(4){width:86px}
   #pv-doc:not(.fluid) table.lt td:nth-child(5){width:54px}
   #pv-doc:not(.fluid) table.lt td:nth-child(6){width:84px}
-  #pv-doc:not(.fluid) table.lt td:nth-child(7){width:26px;padding:2px 0}
+  #pv-doc:not(.fluid) table.lt td:nth-child(7){width:96px;padding:2px 0;white-space:nowrap;text-align:right}
+  .pd td.cx .ib.mv{min-width:28px;height:28px;font-size:14px;margin-left:2px}
   #pv-doc.fluid .pd-head{flex-direction:column;gap:10px}
   #pv-doc.fluid .pd-doc{text-align:left;padding-right:0}
   #pv-doc.fluid table.lt thead,#pv-doc.fluid table.tp thead{display:none}
   #pv-doc.fluid table.lt tr,#pv-doc.fluid table.tp>tbody>tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:9px 0;border-bottom:1px solid #ddd;position:relative}
   #pv-doc.fluid table.lt td,#pv-doc.fluid table.tp>tbody>tr>td{border:0;padding:0}
   #pv-doc.fluid table.lt td::before,#pv-doc.fluid table.tp>tbody>tr>td::before{content:attr(data-l);display:block;font-size:10px;color:#6b7280;text-align:left;margin-bottom:2px}
-  #pv-doc.fluid table.lt td.cd{grid-column:1/-1;padding-right:38px}
-  #pv-doc.fluid table.lt td.cx{position:absolute;top:8px;right:0}
+  #pv-doc.fluid table.lt td.cd{grid-column:1/-1;padding-top:30px}
+  #pv-doc.fluid table.lt td.cd::before{position:absolute;top:16px}
+  #pv-doc.fluid table.lt td.cx{position:absolute;top:6px;right:0;display:flex;gap:2px}
   #pv-doc.fluid table.lt td.cx::before{content:none}
   #pv-doc.fluid table.lt td.ci{align-self:end;font-weight:700;padding-bottom:4px}
   #pv-doc.fluid table.tp>tbody>tr>td:first-child{display:none}
@@ -538,7 +544,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.3';
+const APP_VERSION='3.4';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -766,7 +772,7 @@ function lineHtml(pi,li,l){
     <div><label class="ml">Dto %</label><input type="number" step="0.01" inputmode="decimal" class="r" value="${num(l.dto)||''}" placeholder="0" oninput="up(${a},'dto',this.value)"></div>
     <div><label class="ml">🔒 Coste ud. €</label><input type="number" step="0.01" inputmode="decimal" class="r pv" value="${num(l.cost)||''}" placeholder="coste" oninput="up(${a},'cost',this.value)"></div>
     <div class="tot"><label class="ml">Importe</label><span id="lt${pi}_${li}">${eur(lineTot(l,ANT(cur)))}</span></div>
-    <div class="c-x"><button class="x" title="Quitar línea" onclick="delLine(${a})">×</button></div>
+    <div class="c-x"><button class="ib mv" title="Subir línea" onclick="moveLine(${a},-1)" ${li?'':'disabled'}>↑</button><button class="ib mv" title="Bajar línea" onclick="moveLine(${a},1)" ${li<cur.partidas[pi].lines.length-1?'':'disabled'}>↓</button><button class="x" title="Quitar línea" onclick="delLine(${a})">×</button></div>
   </div>`;
 }
 const enCat=l=>!String(l.desc||'').trim()||S.cat.some(c=>norm(c.desc)===norm(l.desc));
@@ -853,6 +859,15 @@ function addLine(pi,l){
   persist();renderLines();
   const inp=document.querySelector(`#lt${pi}_${cur.partidas[pi].lines.length-1}`);
   if(inp)inp.closest('.ln').querySelector('input').focus();
+}
+// cambia de sitio una línea dentro de su partida
+function swapLine(p,li,d){const j=li+d;if(!p||j<0||j>=p.lines.length)return -1;[p.lines[li],p.lines[j]]=[p.lines[j],p.lines[li]];return j}
+function marcaMovida(el){if(!el)return;el.classList.add('movida');setTimeout(()=>el.classList.remove('movida'),700)}
+function moveLine(pi,li,d){
+  const j=swapLine(cur.partidas[pi],li,d);if(j<0)return;
+  persist();renderLines();
+  const t=document.getElementById('lt'+pi+'_'+j),ln=t&&t.closest('.ln');
+  if(ln){marcaMovida(ln);const b=ln.querySelector(d<0?'[title="Subir línea"]':'[title="Bajar línea"]');if(b&&!b.disabled)b.focus({preventScroll:true});ln.scrollIntoView({block:'nearest'})}
 }
 function delLine(pi,li){
   const p=cur.partidas[pi];
@@ -1106,7 +1121,7 @@ function docHtml(b,ed){
     `<td class="n" data-l="Precio €">${ed?NU('l.'+k+'.price',l.price):eur(num(l.price))}</td>`+
     `<td class="n" data-l="Dto %">${ed?NU('l.'+k+'.dto',l.dto):(num(l.dto)?fmtQ(l.dto)+' %':'')}</td>`+
     `<td class="n ci" data-l="Importe">${C('lt.'+k,eur(lineTot(l,ant)))}</td>`+
-    (ed?`<td class="cx"><button type="button" class="x" data-a="dl" data-i="${i}" data-j="${x.j}" title="Borrar línea">×</button></td>`:'')+'</tr>'};
+    (ed?`<td class="cx"><button type="button" class="ib mv" data-a="mu" data-i="${i}" data-j="${x.j}" title="Subir línea"${x.j?'':' disabled'}>↑</button><button type="button" class="ib mv" data-a="md" data-i="${i}" data-j="${x.j}" title="Bajar línea"${x.j<b.partidas[i].lines.length-1?'':' disabled'}>↓</button><button type="button" class="x" data-a="dl" data-i="${i}" data-j="${x.j}" title="Borrar línea">×</button></td>`:'')+'</tr>'};
   const tabla=o=>`<table class="lt">${thead}<tbody>${o.lines.map(x=>row(x,o.i)).join('')}</tbody></table>`;
   const botones=o=>ed?`<div class="pv-add"><button type="button" class="b g" data-a="al" data-i="${o.i}">+ Línea</button><button type="button" class="b g del" data-a="dp" data-i="${o.i}">🗑 Borrar partida</button></div>`:'';
   let cuerpo='';
@@ -1217,11 +1232,14 @@ function pvCalc(){
   d.addEventListener('click',e=>{
     const bt=e.target.closest('[data-a]');if(!bt)return;
     const a=bt.dataset.a,i=+bt.dataset.i,j=+bt.dataset.j,P=cur.partidas;let foco=null;
+    let mov=null;
     if(a==='dl'){P[i].lines.splice(j,1);if(!P[i].lines.length)P[i].lines.push(newLine())}
+    else if(a==='mu'||a==='md'){const k=swapLine(P[i],j,a==='mu'?-1:1);if(k<0)return;pvOpen.add(P[i].id);mov=[i,k,a]}
     else if(a==='al'){P[i].lines.push(newLine());pvOpen.add(P[i].id);foco=`[data-p="l.${i}.${P[i].lines.length-1}.desc"]`}
     else if(a==='dp'){if(P[i].lines.some(hasContent)&&!confirm('¿Borrar la partida «'+ptitle(P[i],i)+'» con todas sus líneas?'))return;P.splice(i,1);if(!P.length)P.push(newPart())}
     else if(a==='ap'){P.push(newPart());foco=`[data-p="p.${P.length-1}.titulo"]`}
     persist();pvRender();
+    if(mov){const f=d.querySelector(`[data-p="l.${mov[0]}.${mov[1]}.desc"]`),tr=f&&f.closest('tr');if(tr){marcaMovida(tr);tr.scrollIntoView({block:'nearest'});const bb=tr.querySelector(`[data-a="${mov[2]}"]`);if(bb&&!bb.disabled)bb.focus({preventScroll:true})}}
     if(foco){const f=d.querySelector(foco);if(f){f.focus();f.scrollIntoView({block:'center'})}}
   });
   d.addEventListener('toggle',e=>{const x=e.target;if(x.dataset&&x.dataset.d){x.open?pvOpen.add(x.dataset.d):pvOpen.delete(x.dataset.d);pvFit()}},true);
