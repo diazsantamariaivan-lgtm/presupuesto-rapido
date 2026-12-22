@@ -57,6 +57,9 @@
   .sum>#r-parts{display:block}
   #r-parts>div{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:13px;color:var(--mut)}
   #r-parts:not(:empty){border-bottom:1px dashed var(--line);padding-bottom:6px;margin-bottom:4px}
+  .sum>#r-mo{display:block;background:var(--priv);border-radius:6px;padding:5px 8px;margin-bottom:6px}
+  #r-mo>div{display:flex;justify-content:space-between;gap:10px;padding:1px 0;font-size:13.5px}
+  #r-mo small{display:block;color:var(--mut);font-size:11.5px}
   .priv{background:var(--priv);border:1px dashed #f59e0b;border-radius:8px;padding:8px 12px;margin-top:12px;font-size:13px;display:flex;gap:18px;flex-wrap:wrap}
   .hide{display:none!important}
   .mut{color:var(--mut)}
@@ -237,6 +240,8 @@
   .pd .inc{color:#555;font-size:10.5px}
   .pd .pd-tot{margin:16px 0 0 auto;width:280px;max-width:100%;break-inside:avoid}
   .pd .pd-tot div{display:flex;justify-content:space-between;padding:2px 0}
+  .pd .pd-tot .pd-mo{color:#444;font-size:10.5px}
+  .pd .pd-tot .pd-mo+div:not(.pd-mo){border-top:1px solid #ddd;margin-top:2px;padding-top:3px}
   .pd .pd-tot .big{font-size:16px;font-weight:800;border-top:2px solid #000;margin-top:4px;padding-top:5px}
   .pd .pd-notas{break-inside:avoid;margin-top:18px;white-space:pre-wrap;font-size:10.5px;color:#333}
   .pd .pd-firma{display:flex;gap:30px;margin-top:28px;break-inside:avoid}
@@ -293,6 +298,8 @@
   #pv-doc:not(.fluid) table.lt td:nth-child(7){width:96px;padding:2px 0;white-space:nowrap;text-align:right}
   .pd td.cx .ib.mv{min-width:28px;height:28px;font-size:14px;margin-left:2px}
   #pv-doc.fluid .pd-head{flex-direction:column;gap:10px}
+  #pv-doc.fluid .pd-ph{flex-wrap:wrap;gap:6px}
+  #pv-doc.fluid .pd-ph .pd-pht{flex:1 1 100%}
   #pv-doc.fluid .pd-doc{text-align:left;padding-right:0}
   #pv-doc.fluid table.lt thead,#pv-doc.fluid table.tp thead{display:none}
   #pv-doc.fluid table.lt tr,#pv-doc.fluid table.tp>tbody>tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:9px 0;border-bottom:1px solid #ddd;position:relative}
@@ -394,6 +401,7 @@
       </div>
       <div class="sum">
         <div id="r-parts"></div>
+        <div id="r-mo" class="r-mo hide"></div>
         <div id="r-subRow"><span>Suma</span><b id="r-sub"></b></div>
         <div id="r-dtoRow"><span>Descuento</span><b id="r-dto"></b></div>
         <div><span>Base imponible</span><b id="r-base"></b></div>
@@ -530,6 +538,7 @@
     <label><input type="checkbox" id="pvo-cond" onchange="pvOpt('cond',this.checked)">Condiciones</label>
     <label><input type="checkbox" id="pvo-firmas" onchange="pvOpt('firmas',this.checked)">Firmas</label>
     <label><input type="checkbox" id="pvo-resumen" onchange="pvOpt('resumen',this.checked)">Resumen por partidas</label>
+    <label><input type="checkbox" id="pvo-mo" onchange="pvOpt('mo',this.checked)">Materiales / mano de obra</label>
     <button class="b g" id="pvo-ord" onclick="opOpen()" style="padding:8px 12px;font-size:14px">↕ Ordenar partidas</button>
     <select id="pvo-modo" onchange="pvModo(this.value)" aria-label="Cómo se imprime"><option value="detalle">Detallado</option><option value="partidas">Solo el precio de cada partida</option></select>
   </div>
@@ -564,7 +573,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.5';
+const APP_VERSION='3.6';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -599,6 +608,13 @@ function partUnit(p,ant){const t=p.lines.reduce((a,l)=>a+lineTot(l,ant),0);retur
 function partCostUnit(p){return p.lines.reduce((s,l)=>s+num(l.cost)*num(l.qty),0)}
 function partTot(p,ant){return ant?partUnit(p,true)*pmul(p):r2(partUnit(p,false)*pmul(p))}
 const hasContent=l=>l.desc||num(l.price);
+// mano de obra = líneas con unidad en horas (h, hora, horas, hr…)
+const esMO=l=>/^(h|hr|hrs|hora|horas)\.?$/i.test(String(l.ud||'').trim());
+function desglose(b){
+  const ant=ANT(b);let mo=0,h=0;
+  b.partidas.forEach(p=>p.lines.forEach(l=>{if(esMO(l)&&hasContent(l)){mo+=lineTot(l,ant)*pmul(p);h+=num(l.qty)*pmul(p)}}));
+  const sub=calc(b).sub;mo=r2(mo);return {mo,mat:r2(sub-mo),h:Math.round(h*100)/100};
+}
 function calc(b){
   b=b||cur;const ant=ANT(b);
   const cost=b.partidas.reduce((s,p)=>s+partCostUnit(p)*pmul(p),0);
@@ -640,7 +656,7 @@ function fix(s){
   s.pagos.forEach(p=>{p.id=p.id||uid();if(p.forma===undefined)p.forma=''});
   s.plan=Array.isArray(s.plan)?s.plan:[];s.plan.forEach(p=>{p.id=p.id||uid()});
   s.modo=s.modo||'detalle';
-  s.imp=Object.assign({cond:false,firmas:false,resumen:true},s.imp&&typeof s.imp==='object'?s.imp:{});
+  s.imp=Object.assign({cond:false,firmas:false,resumen:true,mo:false},s.imp&&typeof s.imp==='object'?s.imp:{});
   if(!Array.isArray(s.partidas)) s.partidas=[{id:uid(),titulo:'',cant:1,lines:Array.isArray(s.lines)?s.lines:[]}];
   delete s.lines;
   if(!s.partidas.length)s.partidas.push(newPart());
@@ -939,6 +955,8 @@ function totals(){
   const r=calc();
   const multi=cur.partidas.length>1;
   document.getElementById('r-parts').innerHTML=multi?cur.partidas.map((p,i)=>`<div><span>${i+1}. ${esc(ptitle(p,i))}${pmul(p)>1?' × '+fmtQ(pmul(p)):''}</span><span>${eur(partTot(p,ANT(cur)))}</span></div>`).join(''):'';
+  const dg=desglose(cur),rm=document.getElementById('r-mo');rm.classList.toggle('hide',!(dg.mo>0||dg.h>0));
+  rm.innerHTML=`<div><span>🔒 Materiales y otros</span><b>${eur(dg.mat)}</b></div><div><span>🔒 Mano de obra · ${fmtQ(dg.h)} h</span><b>${eur(dg.mo)}</b></div><small>Solo para ti (sin IVA${num(cur.dto)?', antes del descuento':''}). Cuenta como mano de obra las líneas con unidad «h».</small>`;
   document.getElementById('r-sub').textContent=eur(r.sub);
   document.getElementById('r-subRow').classList.toggle('hide',!r.dto);
   document.getElementById('r-dto').textContent='-'+eur(r.dto);
@@ -1193,6 +1211,7 @@ function docHtml(b,ed){
   ${cuerpo}
   ${ed?`<div class="pv-ivd"><label>Descuento global % ${NU('h.dto',b.dto)}</label><label>IVA % ${NU('h.iva',b.iva)}</label></div>`:''}
   <div class="pd-tot">
+    ${imp.mo&&desglose(b).mo>0?`<div class="pd-mo"><span>Materiales</span>${C('mat',eur(desglose(b).mat))}</div><div class="pd-mo"><span>Mano de obra</span>${C('mo',eur(desglose(b).mo))}</div>`:''}
     <div data-s="dto"${vis(r.dto)}><span>Suma</span>${C('sub',eur(r.sub))}</div>
     <div data-s="dto"${vis(r.dto)}><span>Descuento ${C('dtoP',fmtQ(b.dto))} %</span><span>-${C('dto',eur(r.dto))}</span></div>
     <div><span>Base imponible</span>${C('base',eur(r.base))}</div>
@@ -1235,7 +1254,8 @@ const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 function pvRender(){
   const sc=document.getElementById('pv-sc'),d=document.getElementById('pv-doc'),y=sc.scrollTop;
   d.innerHTML=docHtml(cur,pvEd);
-  ['cond','firmas','resumen'].forEach(k=>document.getElementById('pvo-'+k).checked=!!cur.imp[k]);
+  ['cond','firmas','resumen','mo'].forEach(k=>document.getElementById('pvo-'+k).checked=!!cur.imp[k]);
+  document.getElementById('pvo-mo').parentNode.classList.toggle('hide',!(desglose(cur).mo>0));
   document.getElementById('pvo-modo').value=cur.modo;
   document.getElementById('pvo-ord').classList.toggle('hide',cur.partidas.length<2);
   pvFit();d.querySelectorAll('textarea.e').forEach(grow);pvCalc();pvFit();sc.scrollTop=y;
@@ -1249,7 +1269,8 @@ function pvFit(){
 }
 function pvCalc(){
   const b=cur,ant=ANT(b),r=calc(b),d=document.getElementById('pv-doc');
-  const v={sub:eur(r.sub),dto:eur(r.dto),base:eur(r.base),iva:eur(r.iva),tot:eur(r.tot),dtoP:fmtQ(b.dto),ivaP:fmtQ(b.iva)},cd={dto:r.dto>0};
+  const dg=desglose(b);
+  const v={mat:eur(dg.mat),mo:eur(dg.mo),sub:eur(r.sub),dto:eur(r.dto),base:eur(r.base),iva:eur(r.iva),tot:eur(r.tot),dtoP:fmtQ(b.dto),ivaP:fmtQ(b.iva)},cd={dto:r.dto>0};
   b.partidas.forEach((p,i)=>{v['pu.'+i]=eur(partUnit(p,ant));v['pt.'+i]=eur(partTot(p,ant));v['pm.'+i]=fmtQ(pmul(p));v['tt.'+i]=ptitle(p,i);v['inc.'+i]=incl(p);cd['m.'+i]=pmul(p)>1;
     p.lines.forEach((l,j)=>v['lt.'+i+'.'+j]=eur(lineTot(l,ant)))});
   d.querySelectorAll('[data-c]').forEach(e=>{const x=v[e.dataset.c];if(x!==undefined&&e.textContent!==x)e.textContent=x});
