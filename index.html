@@ -119,6 +119,8 @@
   body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
   header{position:sticky;top:0;z-index:20;padding-top:calc(10px + env(safe-area-inset-top))}
   header .inst{margin-left:auto}
+  header .sync{margin-left:auto}
+  header .sync~.inst{margin-left:0}
   nav#tabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:4px 2px calc(4px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -2px 10px rgba(0,0,0,.06);overflow:visible}
   nav#tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11.5px;border-radius:10px;color:var(--mut);background:none}
   nav#tabs button svg{width:24px;height:24px;padding:3px 12px;border-radius:14px;box-sizing:content-box;transition:background .15s}
@@ -318,6 +320,13 @@
   .ant .b{margin-top:6px;padding:7px 10px;font-size:13px}
   .acat{display:inline-block;margin-top:5px;border:1px dashed #e8730c;background:#fff7ed;color:#9a3412;border-radius:14px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
   .ac-in{height:auto;max-height:92vh;overflow:auto}
+  .sync{background:transparent;border:1px solid #4b5563;color:#fff;border-radius:18px;padding:5px 11px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:34px}
+  .sync.ok{border-color:#15803d}.sync.err{border-color:#f59e0b;background:#78350f}
+  #sync-warn{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eff6ff;color:#1e3a8a;padding:8px 14px;font-size:14px;font-weight:600;border-bottom:1px solid #bfdbfe}
+  #sync-warn.hide{display:none}
+  .sync-help{margin:0 0 12px;font-size:14px}.sync-help summary{cursor:pointer;font-weight:700;color:#b45309}
+  .sync-help ol{padding-left:20px;line-height:1.5}.sync-help li{margin:6px 0}
+  @media print{#sync-warn,.sync{display:none!important}}
   #op{z-index:90}
   #op-l{overflow-y:auto;flex:1;border:1px solid var(--line);border-radius:10px}
   .op-r{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid #f0eee9;transition:background .6s}
@@ -342,6 +351,7 @@
 
 <header>
   <h1><span id="logo"></span>Presupuesto rápido <small id="ver"></small></h1>
+  <button id="sync-bt" class="sync hide" onclick="syncToque()" title="Sincronizar con Google Drive">☁ <span id="sync-ic"></span></button>
   <button class="b g inst hide" onclick="instalar()">⤓ Instalar app</button>
 </header>
 <nav id="tabs">
@@ -354,6 +364,7 @@
 <input type="file" id="imp" accept=".xlsx,.json" class="hide" onchange="importar(event)">
 <button id="upd" class="hide">Hay una versión nueva · Pulsa para actualizar</button>
 <div id="bk-warn" class="hide"></div>
+<div id="sync-warn" class="hide"><span>☁ Toca para poner al día con tu Google Drive</span><button class="b" style="min-height:34px;padding:4px 12px" onclick="syncToque()">Sincronizar</button></div>
 
 <main>
 <!-- PRESUPUESTO -->
@@ -512,6 +523,30 @@
     <p class="hint" id="inst-txt">Para tenerla con su icono en el móvil o en el ordenador: en el menú del navegador (⋮) pulsa <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</p>
     <div class="bar"><button class="b inst hide" onclick="instalar()">⤓ Instalar ahora</button></div>
   </div>
+  <div class="card" id="sync-card">
+    <h2>☁ Móvil y ordenador a la vez (Google Drive)</h2>
+    <p class="hint" style="margin-top:0">Tus presupuestos, catálogo, cobros y ajustes se guardan también en <b>tu</b> Google Drive, en una carpeta oculta que solo ve esta app. Cada aparato se pone al día solo al abrir la app, al volver a ella y al guardar. Nadie más ve tus datos.</p>
+    <div id="sync-off">
+      <details class="sync-help"><summary>Primera vez: cómo dar de alta la app en Google (unos 10 minutos, una sola vez)</summary>
+        <ol>
+          <li>En el ordenador entra en <b>console.cloud.google.com</b> con tu cuenta de Google y crea un proyecto: <i>Presupuesto rápido</i>.</li>
+          <li>Menú <b>APIs y servicios → Biblioteca</b>: busca <b>Google Drive API</b> y pulsa <b>Habilitar</b>.</li>
+          <li>Menú <b>Google Auth Platform</b> (o «Pantalla de consentimiento de OAuth»): pulsa <b>Empezar</b>, nombre <i>Presupuesto rápido</i>, tu correo, público <b>Externo</b>, y acepta. En <b>Público / Usuarios de prueba</b> añade tu propio correo de Gmail.</li>
+          <li>En <b>Acceso a los datos</b> añade el permiso <b>…/auth/drive.appdata</b> («Ver y gestionar sus propios datos de configuración en Google Drive»).</li>
+          <li>En <b>Clientes</b> (o «Credenciales») → <b>Crear cliente</b> → tipo <b>Aplicación web</b>. En <b>Orígenes de JavaScript autorizados</b> pon exactamente: <b>https://diazsantamariaivan-lgtm.github.io</b> y pulsa <b>Crear</b>.</li>
+          <li>Copia el <b>ID de cliente</b> (termina en <i>.apps.googleusercontent.com</i>), pégalo aquí abajo y pulsa <b>Conectar</b>. Haz lo mismo en el otro aparato.</li>
+        </ol>
+        <p class="mut" style="font-size:13px">Al conectar, Google te avisará de que la app «no está verificada»: es normal, porque es tuya. Pulsa <b>Continuar</b>.</p>
+      </details>
+      <label>ID de cliente de Google</label>
+      <input id="sync-cid" autocomplete="off" spellcheck="false" placeholder="123456-abc….apps.googleusercontent.com">
+      <div class="bar" style="margin-top:10px"><button class="b" onclick="syncConectar()">☁ Conectar con Google Drive</button></div>
+    </div>
+    <div id="sync-on" class="hide">
+      <p id="sync-st" style="margin:0 0 8px" aria-live="polite"></p>
+      <div class="bar"><button class="b" onclick="syncToque()">🔄 Sincronizar ahora</button><button class="b g" onclick="syncDesconectar()">Desconectar este aparato</button><button class="b g hide" id="sync-conf" onclick="syncBajarConflictos()"></button></div>
+    </div>
+  </div>
   <div class="card">
     <h2>Versión</h2>
     <p class="mut" style="margin:0">Presupuesto rápido <b id="ver2"></b>. Las actualizaciones llegan solas: cuando haya una versión nueva saldrá un aviso arriba para actualizar. Tus datos no se tocan.</p>
@@ -573,7 +608,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.6';
+const APP_VERSION='3.7';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -691,7 +726,7 @@ function nextNum(){
   while(used.has(y+'-'+String(n).padStart(3,'0')))n++;
   return y+'-'+String(n).padStart(3,'0');
 }
-const firma=o=>JSON.stringify(Object.assign({},o,{estado:0,pagos:0,gastos:0}));
+const firma=o=>JSON.stringify(Object.assign({},o,{estado:0,pagos:0,gastos:0,mod:0}));
 function sinGuardar(){
   const s=S.saved.find(x=>x.id===cur.id);
   if(!s)return !!(cur.cliente||cur.obra||cur.partidas.some(p=>p.titulo||p.lines.some(hasContent)));
@@ -703,12 +738,30 @@ function marcaEstado(){
   el.textContent=sg?'● sin guardar':(nuevo?'nuevo':'✔ guardado');el.style.color=sg?'#fdba74':'#86efac';
 }
 function avisoCambios(){return !sinGuardar()||confirm('El presupuesto que tienes abierto ('+cur.num+') tiene cambios sin guardar y se perderán. ¿Seguir?')}
+/* ---------- marcas para la sincronización ----------
+   Cada presupuesto y material lleva un id y la hora de su último cambio (mod), para que al juntar dos aparatos gane el más reciente. */
+const hsh=o=>{const t=JSON.stringify(o,(k,v)=>k==='mod'?undefined:v);let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+t.length};
+const vistos=new Map();let selloListo=false;
+function sello(){
+  const now=Date.now();
+  [S.saved||[],S.cat||[]].forEach(arr=>arr.forEach(o=>{
+    if(!o.id)o.id=uid();
+    const h=hsh(o),a=vistos.get(o.id);
+    if(selloListo&&a!==h)o.mod=now;
+    vistos.set(o.id,h);
+  }));
+  selloListo=true;
+}
+function selloReset(){vistos.clear();selloListo=false;sello()}
 function persist(){
+  sello();
   S.cur=cur;setTimeout(marcaEstado,0);
   try{localStorage.setItem(KEY,JSON.stringify(S))}
   catch(e){alert('No se ha podido guardar en este dispositivo (memoria llena). Haz una copia de seguridad ya.')}
+  syncTrasGuardar();
 }
 persist(); // deja guardado el formato nuevo
+syncTrasGuardar.on=true;
 
 /* ---------- navegación ---------- */
 function tab(t){
@@ -1482,6 +1535,7 @@ function cfg(k,v){S.cfg[k]=v;persist()}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)}
 function renderAj(){
   ['empresa','nif','tel','email','dir','iva','margen','notas'].forEach(k=>document.getElementById('cf-'+k).value=S.cfg[k]??'');
+  document.getElementById('sync-cid').value=S.cfg.gcid||'';syncPinta(syncOcupado?'ocupado':undefined);
   const li=document.getElementById('cf-logo-img');li.classList.toggle('hide',!S.cfg.logo);if(S.cfg.logo)li.src=S.cfg.logo;
   document.getElementById('cf-logo-del').classList.toggle('hide',!S.cfg.logo);
   let tiene=false;try{tiene=!!localStorage.getItem(KEY+'_respaldo_v1')}catch(e){}
@@ -1550,7 +1604,7 @@ function restaurar(d){
   if(!d||!Array.isArray(d.cat)||!Array.isArray(d.saved))throw new Error('formato');
   if(!confirm('Esto sustituye tu catálogo y tus presupuestos por los de la copia ('+d.saved.length+' presupuestos, '+d.cat.length+' materiales). ¿Continuar?'))return;
   try{localStorage.setItem(KEY+'_antes_de_restaurar',JSON.stringify(S))}catch(e){}
-  S=migrate(d);cur=S.cur?S.cur:blank();openDet.clear();persist();setHead();renderLines();renderCat();renderBackupInfo();
+  S=migrate(d);cur=S.cur?S.cur:blank();openDet.clear();selloReset();try{localStorage.removeItem(KEY+'_sync_base')}catch(e){}persist();setHead();renderLines();renderCat();renderBackupInfo();
   cfg('bienvenida',1);tab('pres');toast('✔ Copia restaurada');
 }
 function importar(ev){
@@ -1693,6 +1747,182 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;ve
 window.addEventListener('appinstalled',()=>{instEv=null;verInst(false);toast('✔ App instalada')});
 function instalar(){if(!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;verInst(false)})}
 if(matchMedia('(display-mode: standalone)').matches)document.getElementById('inst-txt').textContent='✔ Ya la estás usando como app instalada.';
+/* ================= SINCRONIZAR CON GOOGLE DRIVE =================
+   Un archivo en la carpeta oculta de la app en TU Drive (appDataFolder). Fusión a tres bandas por id:
+   lo cambiado en un solo aparato se queda; si se cambió en los dos, gana el más reciente y el otro
+   se guarda en «versiones descartadas». Nada se borra sin haberlo borrado tú en algún aparato. */
+const SYNC_SCOPE='https://www.googleapis.com/auth/drive.appdata',SYNC_FILE='presupuesto-rapido.json',GAPI='https://www.googleapis.com';
+const SOLO_AQUI=['bienvenida','lastBackup','gcid']; // ajustes que no se comparten
+const SK={base:KEY+'_sync_base',tok:KEY+'_sync_tok',ok:KEY+'_sync_ok',conf:KEY+'_sync_conflictos',antes:KEY+'_antes_de_sincronizar',ult:KEY+'_sync_ultima'};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let syncTok=null,syncOcupado=false,syncOtraVez=false,syncTimer=null,syncUlt=0;
+try{syncTok=JSON.parse(ls.get(SK.tok)||'null')}catch(e){}
+const syncCid=()=>String(S.cfg.gcid||'').trim();
+const syncTokOk=()=>!!(syncTok&&syncTok.t&&syncTok.exp>Date.now());
+function syncDatos(src){
+  const cfg={};Object.keys(src.cfg||{}).forEach(k=>{if(!SOLO_AQUI.includes(k))cfg[k]=src.cfg[k]});
+  return clone({app:'presupuesto-rapido',fmt:1,saved:src.saved||[],cat:src.cat||[],cfg,counter:src.counter||0,reciboN:src.reciboN||0});
+}
+function fusionLista(Lc,Rm,Bs,descartes,tipo){
+  const m=a=>new Map((a||[]).filter(o=>o&&o.id).map(o=>[o.id,o]));
+  const mL=m(Lc),mR=m(Rm),mB=m(Bs),res=new Map(),igual=(x,y)=>x&&y?hsh(x)===hsh(y):x===y;
+  new Set([...mL.keys(),...mR.keys(),...mB.keys()]).forEach(id=>{
+    const l=mL.get(id),r=mR.get(id),b=mB.get(id);
+    if(igual(l,r)){if(l)res.set(id,(+r.mod||0)>(+l.mod||0)?r:l);return}
+    if(igual(l,b)){if(r)res.set(id,r);return}          // solo cambió en el otro aparato (o allí se borró)
+    if(igual(r,b)){if(l)res.set(id,l);return}          // solo cambió aquí
+    if(!l){res.set(id,r);return}                       // borrado aquí pero cambiado allí: se conserva
+    if(!r){res.set(id,l);return}
+    const gana=(+l.mod||0)>(+r.mod||0)?l:r;res.set(id,gana);descartes.push({tipo,de:gana===l?'otro aparato':'este aparato',item:gana===l?r:l});
+  });
+  // orden: lo nuevo del otro aparato arriba (como al guardar), luego el orden de este aparato
+  const out=[];(Rm||[]).forEach(o=>{if(o&&res.has(o.id)&&!mL.has(o.id)){out.push(res.get(o.id));res.delete(o.id)}});
+  (Lc||[]).forEach(o=>{if(o&&res.has(o.id)){out.push(res.get(o.id));res.delete(o.id)}});
+  res.forEach(v=>out.push(v));return out;
+}
+function syncFusion(Lc,Rm,Bs){
+  const desc=[],B=Bs||{saved:[],cat:[],cfg:{}};
+  const cfg={};new Set([...Object.keys(Lc.cfg),...Object.keys(Rm.cfg||{})]).forEach(k=>{
+    const l=Lc.cfg[k],r=(Rm.cfg||{})[k];
+    if(!Bs)cfg[k]=(l!==undefined&&l!==''&&l!==null)?l:r;           // primera vez: lo que esté relleno
+    else cfg[k]=JSON.stringify(l)===JSON.stringify(B.cfg[k])&&r!==undefined?r:l;
+  });
+  return {d:{app:'presupuesto-rapido',fmt:1,saved:fusionLista(Lc.saved,Rm.saved,B.saved,desc,'presupuesto'),cat:fusionLista(Lc.cat,Rm.cat,B.cat,desc,'material'),cfg,
+    counter:Math.max(+Lc.counter||0,+Rm.counter||0),reciboN:Math.max(+Lc.reciboN||0,+Rm.reciboN||0)},desc};
+}
+// --- Google: inicio de sesión (Google Identity Services) ---
+let gisProm=null;
+function cargarGIS(){
+  if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+  if(gisProm)return gisProm;
+  gisProm=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>res();sc.onerror=()=>{gisProm=null;rej(new Error('nogis'))};document.head.appendChild(sc)});
+  return gisProm;
+}
+function pedirToken(){ // tiene que llamarse justo al tocar un botón (si no, el navegador bloquea la ventana de Google)
+  return new Promise((res,rej)=>{
+    const ir=()=>{try{
+      const tc=google.accounts.oauth2.initTokenClient({client_id:syncCid(),scope:SYNC_SCOPE,
+        callback:r=>{if(!r||r.error||!r.access_token)return rej(new Error(r&&r.error||'denegado'));
+          syncTok={t:r.access_token,exp:Date.now()+(Math.max(+r.expires_in||3600,120)-60)*1000};ls.set(SK.tok,JSON.stringify(syncTok));ls.set(SK.ok,'1');res()},
+        error_callback:e=>rej(new Error(e&&e.type||'ventana'))});
+      tc.requestAccessToken({prompt:ls.get(SK.ok)?'':'consent'});
+    }catch(e){rej(e)}};
+    if(window.google&&google.accounts&&google.accounts.oauth2)ir();else cargarGIS().then(ir,rej);
+  });
+}
+async function gfetch(url,o){
+  o=o||{};o.headers=Object.assign({Authorization:'Bearer '+syncTok.t},o.headers||{});
+  const r=await fetch(url,o);
+  if(r.status===401||r.status===403){if(r.status===401){syncTok=null;ls.del(SK.tok)}const e=new Error('auth'+r.status);e.auth=true;throw e}
+  if(!r.ok)throw new Error('http'+r.status);
+  return r;
+}
+async function driveLeer(){
+  const q=encodeURIComponent("name='"+SYNC_FILE+"'");
+  const l=await (await gfetch(GAPI+'/drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime)&q='+q)).json();
+  const f=(l.files||[])[0];if(!f)return {id:null,d:null};
+  const t=await (await gfetch(GAPI+'/drive/v3/files/'+f.id+'?alt=media')).text();
+  let d=null;try{d=JSON.parse(t)}catch(e){}
+  if(!d||d.app!=='presupuesto-rapido'||!Array.isArray(d.saved))throw new Error('archivo');
+  return {id:f.id,d};
+}
+async function driveEscribir(id,d){
+  const body=JSON.stringify(d);
+  if(id){await gfetch(GAPI+'/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});return id}
+  const bd='pr'+uid(),meta={name:SYNC_FILE,parents:['appDataFolder'],mimeType:'application/json'};
+  const mp=`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`;
+  const r=await (await gfetch(GAPI+'/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp})).json();
+  return r.id;
+}
+// --- la sincronización ---
+async function syncAhora(){
+  if(!syncCid())return;
+  if(!syncTokOk()){syncPinta('toca');return}
+  if(syncOcupado){syncOtraVez=true;return}
+  syncOcupado=true;syncPinta('ocupado');
+  try{
+    const {id,d:Rm}=await driveLeer();
+    let Bs=null;try{Bs=JSON.parse(ls.get(SK.base)||'null')}catch(e){}
+    if(!Bs&&!ls.get(SK.antes))ls.set(SK.antes,JSON.stringify(S)); // copia de este aparato antes de juntar nada
+    const Lc=syncDatos(S);
+    let M=Lc,desc=[];
+    if(Rm){const f=syncFusion(Lc,Rm,Bs);M=f.d;desc=f.desc}
+    if(!Rm||hsh(M)!==hsh(Rm))await driveEscribir(id,M);
+    if(hsh(syncDatos(S))!==hsh(Lc)){syncOtraVez=true} // se ha tocado algo mientras tanto: se repite
+    else syncAplicar(M,desc);
+    ls.set(SK.base,JSON.stringify(M));syncUlt=Date.now();ls.set(SK.ult,String(syncUlt));
+    syncPinta('ok');
+  }catch(e){
+    syncPinta(e.auth?'toca':'error',e.message==='archivo'?'El archivo de Drive no se ha podido leer':'');
+  }finally{syncOcupado=false;if(syncOtraVez){syncOtraVez=false;setTimeout(syncAhora,300)}}
+}
+function syncAplicar(M,desc){
+  const antes=hsh(syncDatos(S));
+  if(desc.length){let c=[];try{c=JSON.parse(ls.get(SK.conf)||'[]')}catch(e){}c=desc.map(x=>Object.assign({fecha:new Date().toISOString()},x)).concat(c).slice(0,40);ls.set(SK.conf,JSON.stringify(c))}
+  if(hsh(M)===antes){if(desc.length)toast('⚠ '+desc.length+' cambio(s) hechos en los dos aparatos: se ha quedado lo más reciente');return}
+  const viejo=S.saved.find(x=>x.id===cur.id),limpio=viejo?firma(viejo)===firma(cur):false;
+  const loc={};SOLO_AQUI.forEach(k=>{if(S.cfg[k]!==undefined)loc[k]=S.cfg[k]});
+  S.saved=clone(M.saved).map(fix);S.cat=clone(M.cat);S.cfg=Object.assign({},S.cfg,clone(M.cfg),loc);
+  S.counter=Math.max(S.counter||0,M.counter||0);S.reciboN=Math.max(S.reciboN||0,M.reciboN||0);
+  const nuevo=S.saved.find(x=>x.id===cur.id);
+  if(nuevo&&limpio&&firma(nuevo)!==firma(cur)){cur=fix(clone(nuevo))}
+  else if(nuevo&&!limpio&&viejo&&firma(nuevo)!==firma(viejo))toast('⚠ El presupuesto abierto ('+cur.num+') se ha cambiado en el otro aparato. Si guardas, se queda tu versión.');
+  selloReset();syncTrasGuardar.parar=true;persist();syncTrasGuardar.parar=false;
+  // repintar lo que esté a la vista
+  const vis=k=>!document.getElementById('s-'+k).classList.contains('hide');
+  if(vis('pres')&&!pvAbierta()){setHead();renderLines()}
+  if(vis('cat'))renderCat();if(vis('sav'))renderSav();if(vis('din'))renderDin();if(vis('aj'))renderAj();
+  renderBackupInfo();
+  const nums={};S.saved.forEach(b=>{nums[b.num]=(nums[b.num]||0)+1});const rep=Object.keys(nums).filter(n=>nums[n]>1);
+  toast(rep.length?'⚠ Hay presupuestos con el mismo Nº ('+rep.join(', ')+'): cambia el número de uno':(desc.length?'☁ Al día · '+desc.length+' cambio(s) hechos en los dos aparatos: se ha quedado lo más reciente':'☁ Puesto al día con tu Drive'));
+}
+function syncTrasGuardar(){ // tras cada cambio guardado, sube en unos segundos
+  if(!syncTrasGuardar.on||syncTrasGuardar.parar||!syncCid())return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>{let B=null;try{B=JSON.parse(ls.get(SK.base)||'null')}catch(e){}
+    if(!B||hsh(syncDatos(S))!==hsh(B)){if(syncTokOk())syncAhora();else syncPinta('toca')}},3000);
+}
+function syncPinta(est,msg){
+  const on=!!syncCid(),bt=document.getElementById('sync-bt'),ic=document.getElementById('sync-ic'),w=document.getElementById('sync-warn');
+  bt.classList.toggle('hide',!on);document.getElementById('sync-off').classList.toggle('hide',on);document.getElementById('sync-on').classList.toggle('hide',!on);
+  if(!on){w.classList.add('hide');return}
+  est=est||(syncTokOk()?'ok':'toca');
+  bt.className='sync'+(est==='ok'?' ok':est==='ocupado'?'':' err');
+  ic.textContent={ok:'✔',ocupado:'⟳',toca:'Toca',error:'⚠'}[est]||'';
+  w.classList.toggle('hide',est!=='toca');
+  const u=+ls.get(SK.ult)||0,hora=u?new Date(u).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'nunca';
+  document.getElementById('sync-st').innerHTML={ok:'✔ Conectado. Última vez al día: <b>'+hora+'</b>',ocupado:'⟳ Sincronizando…',toca:'☁ Conectado. Toca <b>Sincronizar ahora</b> para ponerte al día (Google pide confirmarlo cada cierto tiempo). Última vez: '+hora,error:'⚠ No se ha podido sincronizar'+(msg?' ('+esc(msg)+')':'')+'. ¿Tienes internet? Se reintentará solo. Última vez: '+hora}[est];
+  let c=[];try{c=JSON.parse(ls.get(SK.conf)||'[]')}catch(e){}
+  const cb=document.getElementById('sync-conf');cb.classList.toggle('hide',!c.length);cb.textContent='Descargar versiones descartadas ('+c.length+')';
+}
+function syncToque(){ // botón: si hace falta, pide permiso a Google y sincroniza
+  if(!syncCid()){tab('aj');document.getElementById('sync-card').scrollIntoView({block:'start'});return}
+  if(syncTokOk()){syncAhora();return}
+  syncPinta('ocupado');
+  pedirToken().then(syncAhora,e=>{syncPinta('toca');if(!/popup_closed|denegado|access_denied/.test(e.message))alert(e.message==='nogis'?'No se ha podido conectar con Google. ¿Tienes internet?':'Google no ha dado permiso ('+e.message+'). Revisa el ID de cliente y que tu correo esté en «Usuarios de prueba».')});
+}
+function syncConectar(){
+  const v=document.getElementById('sync-cid').value.trim();
+  if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)){alert('Ese ID no parece correcto: tiene que terminar en .apps.googleusercontent.com');return}
+  S.cfg.gcid=v;persist();ls.del(SK.ok);syncPinta();syncToque();
+}
+function syncDesconectar(){
+  if(!confirm('Este aparato dejará de sincronizarse. Tus datos se quedan aquí y en tu Drive. ¿Seguir?'))return;
+  try{if(syncTok&&window.google&&google.accounts)google.accounts.oauth2.revoke(syncTok.t,()=>{})}catch(e){}
+  syncTok=null;[SK.tok,SK.ok,SK.base].forEach(ls.del);delete S.cfg.gcid;persist();document.getElementById('sync-cid').value='';syncPinta();
+}
+function syncBajarConflictos(){descargar(new Blob([ls.get(SK.conf)||'[]'],{type:'application/json'}),'versiones_descartadas_'+hoy()+'.json')}
+function syncArranque(){
+  syncPinta();
+  if(syncCid()){
+    if(navigator.onLine!==false)cargarGIS().catch(()=>{}); // se carga ya para que el botón abra Google al momento
+    if(syncTokOk())syncAhora();
+  }
+  const alVolver=()=>{if(!syncCid())return;if(Date.now()-syncUlt>30000&&syncTokOk())syncAhora();else if(!syncTokOk())syncPinta('toca')};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)alVolver()});
+  addEventListener('online',alVolver);
+  setInterval(()=>{if(syncTokOk()&&!document.hidden)syncAhora()},5*60*1000);
+}
 let swReg=null;
 // botón de Ajustes: pregunta ya mismo a internet si hay versión nueva
 function esperaNueva(ms){return new Promise(res=>{const t0=Date.now();(function f(){
@@ -1725,7 +1955,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recargado||!quiereActualizar)return;recargado=true;location.reload()}); // solo al pulsar «Actualizar», nunca por sorpresa
 }
 
-setHead();renderLines();renderBackupInfo();marcaEstado();
+setHead();renderLines();renderBackupInfo();marcaEstado();syncArranque();
 if(!S.saved.length&&!S.cfg.bienvenida)document.getElementById('welcome').classList.remove('hide');
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
