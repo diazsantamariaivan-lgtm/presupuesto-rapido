@@ -60,6 +60,14 @@
   .sum>#r-mo{display:block;background:var(--priv);border-radius:6px;padding:5px 8px;margin-bottom:6px}
   #r-mo>div{display:flex;justify-content:space-between;gap:10px;padding:1px 0;font-size:13.5px}
   #r-mo small{display:block;color:var(--mut);font-size:11.5px}
+  .pvar{background:#fff7ed;border:1px dashed #f59e0b;border-radius:8px;padding:8px 12px;margin-top:8px;font-size:13.5px}
+  .pvar .pv-l>div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #fde4c4}
+  .pvar .pv-t{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px}
+  .vr{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.vr:last-child{border-bottom:0}
+  .vr-a{display:flex;justify-content:space-between;gap:10px}.vr-p{font-weight:800;white-space:nowrap}
+  .vr-af{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.vr-af .chip{min-height:30px;padding:3px 10px}
+  #var-card summary{cursor:pointer}
+  @media print{.pvar{display:none!important}}
   .priv{background:var(--priv);border:1px dashed #f59e0b;border-radius:8px;padding:8px 12px;margin-top:12px;font-size:13px;display:flex;gap:18px;flex-wrap:wrap}
   .hide{display:none!important}
   .mut{color:var(--mut)}
@@ -432,11 +440,17 @@
       <span>Margen sobre coste: <b id="p-mar"></b></span>
       <span id="p-warn" style="color:#b45309"></span>
     </div>
+    <div id="p-var" class="pvar hide"></div>
   </div>
 </section>
 
 <!-- CATÁLOGO -->
 <section id="s-cat" class="hide">
+  <div class="card hide" id="var-card">
+    <details><summary><b>📈 Materiales que han cambiado de precio</b> <span class="mut" id="var-n"></span></summary>
+    <p class="hint">Compara el precio de compra de tu catálogo con el que tenían cuando lo presupuestaste o antes de cambiarlo. Pulsa un presupuesto para abrirlo. Solo para ti.</p>
+    <div id="var-l"></div></details>
+  </div>
   <div class="card">
     <h2>Catálogo de materiales</h2>
     <p class="mut" style="margin-top:0">Pon el <b>precio de compra</b> y el <b>precio de venta</b> y el <b>margen %</b> (sobre el coste) se calcula solo. O pon compra y margen y se calcula la venta. Sin coste, el PVP queda fijo. Todo se guarda en este dispositivo.</p>
@@ -463,7 +477,7 @@
 <section id="s-sav" class="hide">
   <div class="card">
     <h2>Presupuestos guardados · costes y márgenes</h2>
-    <details class="ayuda"><summary>¿Qué significa cada dato?</summary><p><b>Coste guardado</b> = lo que costaba el material cuando hiciste el presupuesto. <b>Coste actual</b> = el que tienes ahora en el catálogo (se busca por nombre del material); los costes puestos a mano se mantienen. Venta = base imponible, sin IVA. Todos los márgenes son <b>sobre el coste</b>. <b>Gasto real / Margen real</b> = lo que has anotado como compras de esa obra. Pulsa una tarjeta para ver el detalle y anotar adelantos, cobros y gastos.</p></details>
+    <details class="ayuda"><summary>¿Qué significa cada dato?</summary><p><b>Al presupuestar</b> = lo que costaba el material cuando hiciste el presupuesto. <b>Precios de hoy</b> = el que tienes ahora en el catálogo (se busca por nombre del material); los costes puestos a mano se mantienen. Venta = base imponible, sin IVA. Todos los márgenes son <b>sobre el coste</b>. <b>Gasto real / Margen real</b> = lo que has anotado como compras de esa obra. Pulsa una tarjeta para ver el detalle y anotar adelantos, cobros y gastos.</p></details>
     <div id="sav-sum" class="grid" style="margin-bottom:12px"></div>
     <input id="sav-q" placeholder="🔍 Buscar cliente, obra o nº" oninput="renderSav()" style="margin-bottom:8px">
     <div class="chips" id="sav-chips"></div>
@@ -614,7 +628,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.9';
+const APP_VERSION='3.10';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -777,7 +791,7 @@ function tab(t){
   });
   document.getElementById('stick').classList.toggle('hide',t!=='pres');
   if(t==='sav')renderSav();
-  if(t==='cat')renderCat();
+  if(t==='cat'){renderCat();renderVar()}
   if(t==='pres')renderLines();
   if(t==='aj')renderAj();
   if(t==='din')renderDin();
@@ -1032,6 +1046,7 @@ function totals(){
   document.getElementById('p-ben').textContent=eur(r.base-r.cost);
   document.getElementById('p-mar').textContent=r.base>0&&r.cost>0?pc(mg(r.base,r.cost)):'—';
   let sinC=0;cur.partidas.forEach(p=>p.lines.forEach(l=>{if(num(l.price)>0&&!(num(l.cost)>0))sinC++}));
+  pintaCambios();
   document.getElementById('p-warn').textContent=sinC?'⚠ '+sinC+' línea(s) sin coste: el beneficio real puede ser menor':'';
 }
 
@@ -1050,13 +1065,59 @@ function renderCat(){
   <div class="cr">
     <div class="c-desc"><label class="ml">Material</label><input lang="es" spellcheck="true" value="${esc(c.desc)}" placeholder="Nombre del material" oninput="S.cat[${i}].desc=this.value;persist()"></div>
     <div class="c-ud"><label class="ml">Ud.</label><input value="${esc(c.ud)}" oninput="S.cat[${i}].ud=this.value;persist()"></div>
-    <div><label class="ml">Coste €</label><input type="number" step="0.01" inputmode="decimal" value="${num(c.coste)||''}" oninput="cu(${i},'coste',this.value)" class="r"></div>
+    <div><label class="ml">Coste €</label><input type="number" step="0.01" inputmode="decimal" value="${num(c.coste)||''}" onfocus="this.dataset.v=this.value" onchange="apuntaCoste(S.cat[${i}],this.dataset.v,this.value);this.dataset.v=this.value;persist()" oninput="cu(${i},'coste',this.value)" class="r"></div>
     <div><label class="ml">Margen %</label><input type="number" step="0.1" inputmode="decimal" id="mg${i}" value="${num(c.margen)?fmg(c.margen):''}" oninput="cu(${i},'margen',this.value)" class="r"></div>
     <div><label class="ml">PVP €</label><input type="number" step="0.01" inputmode="decimal" id="pv${i}" value="${catPvp(c)||''}" oninput="cu(${i},'pvp',this.value)" class="r" style="font-weight:700"></div>
     <div class="c-x"><button class="x" title="Borrar" onclick="delCat(${i})">×</button></div>
   </div>`).join('');
 }
 const fmg=m=>Math.round(num(m)*10)/10;
+// guarda cuándo cambió el precio de compra de un material (últimos 10 cambios)
+function apuntaCoste(c,de,a){de=num(de);a=num(a);if(!(de>0)||!(a>0)||Math.abs(de-a)<0.005)return;
+  c.hist=(c.hist||[]).concat({f:hoy(),de,a}).slice(-10)}
+// líneas de un presupuesto cuyo material cuesta hoy distinto que cuando se presupuestó
+function cambiosDe(s){
+  const out=[],multi=s.partidas.length>1;
+  s.partidas.forEach((p,pi)=>{const m=pmul(p);p.lines.forEach((l,li)=>{
+    if(!hasContent(l)||!(num(l.cost)>0))return;const now=costeActual(l);if(now===null||Math.abs(now-num(l.cost))<0.005)return;
+    const q=num(l.qty)*m,c=S.cat.find(c=>norm(c.desc)===norm(l.desc));
+    out.push({pi,li,l,c,q,antes:num(l.cost),hoy:now,dif:(now-num(l.cost))*q,pt:multi?ptitle(p,pi):''});
+  })});return out;
+}
+function pintaCambios(){
+  const el=document.getElementById('p-var');if(!el)return;const ch=cambiosDe(cur);
+  el.classList.toggle('hide',!ch.length);if(!ch.length){el.innerHTML='';return}
+  const tot=ch.reduce((a,x)=>a+x.dif,0),pend=(cur.estado||'Pendiente')==='Pendiente';
+  el.innerHTML=`<b>📈 Materiales que han cambiado de precio desde que presupuestaste</b>
+  <div class="pv-l">${ch.map(x=>`<div><span>${esc(x.l.desc)}${x.pt?` <i class="mut">· ${esc(x.pt)}</i>`:''}<br><small class="mut">${fmtQ(x.q)} ${esc(x.l.ud||'')} · compra ${eur(x.antes)} → <b>${eur(x.hoy)}</b> (${x.hoy>x.antes?'+':''}${pc((x.hoy/x.antes-1)*100)})</small></span><b style="color:${dcol(x.dif)}">${x.dif>0?'+':''}${eur(x.dif)}</b></div>`).join('')}</div>
+  <div class="pv-t"><span>Con los precios de hoy ganarías <b style="color:${dcol(tot)}">${eur(Math.abs(tot))} ${tot>0?'menos':'más'}</b></span>
+  ${pend?`<button class="b g" onclick="preciosHoy()">Poner los precios de hoy</button>`:'<small class="mut">Ya está aceptado: no se cambia nada solo.</small>'}</div>`;
+}
+function preciosHoy(){ // solo en presupuestos sin aceptar: coste y precio de venta según el catálogo de hoy
+  const ch=cambiosDe(cur);if(!ch.length)return;
+  const prueba=clone(cur);ch.forEach(x=>{const l=prueba.partidas[x.pi].lines[x.li];l.cost=x.hoy;if(x.c&&catPvp(x.c)>0)l.price=catPvp(x.c)});
+  if(!confirm('Se pondrá el precio de compra de hoy en '+ch.length+' línea(s) y su precio de venta según el catálogo.\n\nTotal ahora: '+eur(calc(cur).tot)+'\nTotal nuevo: '+eur(calc(prueba).tot)+'\n\n¿Seguir? (Lo puedes deshacer no guardando, o cambiando a mano)'))return;
+  cur.partidas=prueba.partidas;persist();renderLines();toast('✔ Precios de hoy puestos · pulsa Guardar para quedártelo');
+}
+// lista del catálogo: materiales que han variado
+function renderVar(){
+  const card=document.getElementById('var-card');if(!card)return;
+  const pres=S.saved.map((s,i)=>({s,i})).filter(o=>o.s.estado!=='Rechazado');
+  const M=new Map();
+  S.cat.forEach((c,ci)=>{const h=(c.hist||[]);if(h.length)M.set(c,{c,ci,ult:h[h.length-1],afect:[],dif:0})});
+  pres.forEach(({s,i})=>cambiosDe(s).forEach(x=>{if(!x.c)return;let o=M.get(x.c);if(!o){o={c:x.c,ci:S.cat.indexOf(x.c),ult:null,afect:[],dif:0,antes:x.antes};M.set(x.c,o)}
+    if(!o.afect.some(a=>a.i===i))o.afect.push({i,s});o.dif+=x.dif;if(o.antes===undefined)o.antes=x.antes}));
+  const L=[...M.values()].map(o=>{const hoyC=num(o.c.coste),antes=o.ult?o.ult.de:o.antes;return Object.assign(o,{hoyC,antes,pct:antes>0?(hoyC/antes-1)*100:0})})
+    .filter(o=>o.antes>0&&Math.abs(o.hoyC-o.antes)>=0.005).sort((a,b)=>Math.abs(b.pct)-Math.abs(a.pct));
+  card.classList.toggle('hide',!L.length);if(!L.length)return;
+  const sube=L.filter(o=>o.pct>0).length;
+  const ha=n=>n===1?'1 ha':n+' han';document.getElementById('var-n').textContent=L.length+' material(es) · '+ha(sube)+' subido, '+ha(L.length-sube)+' bajado';
+  document.getElementById('var-l').innerHTML=L.map(o=>`<div class="vr">
+    <div class="vr-a"><b>${esc(o.c.desc||'(sin nombre)')}</b><span class="vr-p" style="color:${dcol(o.pct)}">${o.pct>0?'▲ +':'▼ '}${pc(o.pct)}</span></div>
+    <div class="mut">Compra ${eur(o.antes)} → <b style="color:var(--ink)">${eur(o.hoyC)}</b> / ${esc(o.c.ud||'ud')}${o.ult?' · cambió el '+fmtD(o.ult.f):' · precio de cuando presupuestaste'}</div>
+    ${o.afect.length?`<div class="vr-af">Afecta a ${o.afect.length} presupuesto(s): ${o.afect.map(a=>`<button class="chip" onclick="abrir(${a.i})">${esc(a.s.num)} · ${esc(a.s.estado||'Pendiente')}</button>`).join(' ')} <b style="color:${dcol(o.dif)}">${o.dif>0?'+':''}${eur(o.dif)}</b></div>`:''}
+  </div>`).join('');
+}
 // Si pones compra y venta, el margen se calcula solo (se guarda exacto para que el PVP no se mueva ni un céntimo).
 // Si pones compra y margen, se calcula la venta.
 function cu(i,k,v){
@@ -1192,8 +1253,8 @@ function renderSav(){
       </div>
       <div class="bar5"><div style="width:${pct}%"></div></div>
       <div class="kpis">
-        <div class="kpi">Coste guardado<b>${eur(x.cs)}</b>${pc(x.mS)}</div>
-        <div class="kpi">Coste actual<b style="color:${dcol(dc)}">${eur(x.cn)}</b><span style="font-weight:700;color:${x.mN!==null&&x.mS!==null?dcol(x.mS-x.mN):'inherit'}">${pc(x.mN)}</span></div>
+        <div class="kpi">Al presupuestar<b>${eur(x.cs)}</b>${pc(x.mS)}</div>
+        <div class="kpi">Precios de hoy<b style="color:${dcol(dc)}">${eur(x.cn)}</b><span style="font-weight:700;color:${x.mN!==null&&x.mS!==null?dcol(x.mS-x.mN):'inherit'}">${pc(x.mN)}</span></div>
         <div class="kpi pv">Gasto real<b>${x.nG?eur(x.gas):'—'}</b><span style="font-weight:700;color:${x.mR!==null&&x.mS!==null?dcol(x.mS-x.mR):'inherit'}">${x.nG?pc(x.mR):'sin anotar'}</span></div>
       </div>
       <div class="sv-acts">
@@ -1716,7 +1777,7 @@ function importRows(rows){
     if(k>=0){
       const old=S.cat[k];
       if(map.ud!==undefined)old.ud=item.ud;
-      if(map.coste!==undefined)old.coste=item.coste;
+      if(map.coste!==undefined){apuntaCoste(old,old.coste,item.coste);old.coste=item.coste}
       if(map.margen!==undefined)old.margen=item.margen;
       if(map.pvp!==undefined)old.pvp=item.pvp;
       upd++;
