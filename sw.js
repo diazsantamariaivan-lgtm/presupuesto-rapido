@@ -1,12 +1,14 @@
 // Funcionamiento sin internet. AL PUBLICAR UNA VERSIÓN NUEVA: cambiar VERSION (igual que APP_VERSION de index.html).
-const VERSION='3.4.2';
+const VERSION='3.4.3';
 const CACHE='presupuesto-rapido-'+VERSION;
 const FILES=['./','index.html','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
 const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(async c=>{
-    await c.addAll(FILES);
+    // cache:'reload' = pedir los archivos a internet, nunca la copia que el navegador guarda unos minutos.
+    // Sin esto, una versión nueva podía instalarse con el index.html de la anterior y quedarse atascada.
+    await c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})));
     try{await c.add(XLSX_URL)}catch(_){} // Excel: si no hay internet ahora, se guarda la primera vez que se use
   }));
 });
