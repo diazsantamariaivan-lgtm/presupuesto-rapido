@@ -495,6 +495,8 @@
   <div class="card">
     <h2>Versión</h2>
     <p class="mut" style="margin:0">Presupuesto rápido <b id="ver2"></b>. Las actualizaciones llegan solas: cuando haya una versión nueva saldrá un aviso arriba para actualizar. Tus datos no se tocan.</p>
+    <div class="bar" style="margin-top:12px;align-items:center"><button class="b g" id="ver-bt" onclick="buscarAct()">🔄 Buscar actualizaciones</button></div>
+    <p id="ver-st" class="mut" style="margin:8px 0 0;font-size:14px" aria-live="polite"></p>
   </div>
 </section>
 </main>
@@ -544,7 +546,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.4.1';
+const APP_VERSION='3.4.2';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -1631,10 +1633,26 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;ve
 window.addEventListener('appinstalled',()=>{instEv=null;verInst(false);toast('✔ App instalada')});
 function instalar(){if(!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;verInst(false)})}
 if(matchMedia('(display-mode: standalone)').matches)document.getElementById('inst-txt').textContent='✔ Ya la estás usando como app instalada.';
+let swReg=null;
+// botón de Ajustes: pregunta ya mismo a internet si hay versión nueva
+function esperaNueva(ms){return new Promise(res=>{const t0=Date.now();(function f(){
+  const w=swReg.waiting;if(w&&navigator.serviceWorker.controller)return res(w);
+  const t=Date.now()-t0;if((!swReg.installing&&t>1500)||t>ms)return res(null);setTimeout(f,300)})()})}
+async function buscarAct(){
+  const st=document.getElementById('ver-st'),bt=document.getElementById('ver-bt');
+  if(!swReg){st.textContent='⚠ Abre la app desde su enlace o el icono instalado para poder buscar actualizaciones.';return}
+  if(navigator.onLine===false){st.textContent='⚠ Sin internet: conéctate y vuelve a probar.';return}
+  bt.disabled=true;st.textContent='Buscando…';
+  try{await swReg.update()}catch(e){st.textContent='⚠ No se ha podido comprobar. ¿Tienes internet?';bt.disabled=false;return}
+  const w=await esperaNueva(20000);bt.disabled=false;
+  if(w){avisoNueva(w);st.innerHTML='✔ Hay una versión nueva. <button class="b" onclick="document.getElementById(\'upd\').click()">Actualizar ahora</button>'}
+  else st.textContent='✔ Ya tienes la última versión (v'+APP_VERSION+').';
+}
 function avisoNueva(w){const b=document.getElementById('upd');b.classList.remove('hide');b.onclick=()=>{persist();quiereActualizar=true;b.textContent='Actualizando…';w.postMessage('activar')}}
 let quiereActualizar=false;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').then(reg=>{
+    swReg=reg;
     if(reg.waiting&&navigator.serviceWorker.controller)avisoNueva(reg.waiting);
     reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)avisoNueva(w)})});
     // busca versión nueva cada 15 min y cada vez que vuelves a la app (ventana o pestaña que estaba en segundo plano)
