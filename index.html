@@ -539,7 +539,7 @@
         <p class="mut" style="font-size:13px">Al conectar, Google te avisará de que la app «no está verificada»: es normal, porque es tuya. Pulsa <b>Continuar</b>.</p>
       </details>
       <label>ID de cliente de Google</label>
-      <input id="sync-cid" autocomplete="off" spellcheck="false" placeholder="123456-abc….apps.googleusercontent.com">
+      <input id="sync-cid" onfocus="cargarGIS().catch(()=>{})" autocomplete="off" spellcheck="false" placeholder="123456-abc….apps.googleusercontent.com">
       <div class="bar" style="margin-top:10px"><button class="b" onclick="syncConectar()">☁ Conectar con Google Drive</button></div>
     </div>
     <div id="sync-on" class="hide">
@@ -608,7 +608,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.7';
+const APP_VERSION='3.7.1';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -1807,7 +1807,7 @@ function pedirToken(){ // tiene que llamarse justo al tocar un botón (si no, el
         error_callback:e=>rej(new Error(e&&e.type||'ventana'))});
       tc.requestAccessToken({prompt:ls.get(SK.ok)?'':'consent'});
     }catch(e){rej(e)}};
-    if(window.google&&google.accounts&&google.accounts.oauth2)ir();else cargarGIS().then(ir,rej);
+    if(window.google&&google.accounts&&google.accounts.oauth2)ir();else cargarGIS().then(()=>rej(new Error('otra')),rej); // la ventana de Google solo se abre si va justo tras el toque
   });
 }
 async function gfetch(url,o){
@@ -1899,7 +1899,7 @@ function syncToque(){ // botón: si hace falta, pide permiso a Google y sincroni
   if(!syncCid()){tab('aj');document.getElementById('sync-card').scrollIntoView({block:'start'});return}
   if(syncTokOk()){syncAhora();return}
   syncPinta('ocupado');
-  pedirToken().then(syncAhora,e=>{syncPinta('toca');if(!/popup_closed|denegado|access_denied/.test(e.message))alert(e.message==='nogis'?'No se ha podido conectar con Google. ¿Tienes internet?':'Google no ha dado permiso ('+e.message+'). Revisa el ID de cliente y que tu correo esté en «Usuarios de prueba».')});
+  pedirToken().then(syncAhora,e=>{syncPinta('toca');if(e.message==='otra'){toast('Listo: pulsa otra vez «Sincronizar ahora» para abrir Google');return}if(!/popup_closed|denegado|access_denied/.test(e.message))alert(e.message==='nogis'?'No se ha podido conectar con Google. ¿Tienes internet?':'Google no ha dado permiso ('+e.message+'). Revisa el ID de cliente y que tu correo esté en «Usuarios de prueba».')});
 }
 function syncConectar(){
   const v=document.getElementById('sync-cid').value.trim();
