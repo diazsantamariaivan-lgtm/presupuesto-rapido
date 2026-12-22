@@ -272,6 +272,8 @@
   .pd input.e[type=date],.pd-doc .e{display:inline-block;width:9.5em;text-align:right}
   .pd .ecli{display:inline-block;width:min(330px,72%)}
   .pd .pd-pht{display:flex;gap:6px;align-items:center;flex:1;min-width:0}
+  .pd .pd-pht .ib.mv{flex:none;min-width:28px;height:28px;font-size:14px}
+  .pd .pd-ph.movida{background:#fde7d8}
   .pd .pc{display:inline-flex;align-items:center;gap:6px;font-size:11px;white-space:nowrap}
   .pd .pc .e,.pv-ivd .e{width:64px;display:inline-block}
   .pd tr.vacia td{color:#9ca3af}
@@ -309,6 +311,15 @@
   .ant .b{margin-top:6px;padding:7px 10px;font-size:13px}
   .acat{display:inline-block;margin-top:5px;border:1px dashed #e8730c;background:#fff7ed;color:#9a3412;border-radius:14px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
   .ac-in{height:auto;max-height:92vh;overflow:auto}
+  #op{z-index:90}
+  #op-l{overflow-y:auto;flex:1;border:1px solid var(--line);border-radius:10px}
+  .op-r{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid #f0eee9;transition:background .6s}
+  .op-r .pn{flex:none}
+  .op-t{flex:1;min-width:0}
+  .op-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .op-t small{color:var(--mut)}
+  .op-r select{width:auto;padding:6px 4px;font-size:14px}
+  .op-r.movida{background:#fde7d8}
   .ac-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media print{
     /* margen 0 en la hoja: así el navegador no tiene sitio para poner fecha, título ni dirección web.
@@ -359,6 +370,7 @@
   </div>
 
   <p class="hint">Separa cada trabajo en su <b>partida</b> (por ejemplo, una partida por portilla) y cada una lleva su propio precio. Si hay varias iguales, pon cuántas en <b>Unidades iguales</b>. La columna amarilla 🔒 es tu coste: no se imprime.</p>
+  <div class="bar hide" id="ord-bar" style="margin:4px 0 10px"><button class="b g" onclick="opOpen()">↕ Ordenar partidas</button><span class="mut" style="font-size:13px;align-self:center">Cambia el orden de todas de un vistazo</span></div>
   <div id="partidas"></div>
   <datalist id="dl"></datalist>
   <button class="addpart" onclick="addPart()">+ Añadir otra partida (otra portilla, otro trabajo…)</button>
@@ -503,6 +515,11 @@
 
 <div id="toast"></div>
 <div id="dd" class="dd hide"></div>
+<div id="op" class="sheet hide" onclick="if(event.target===this)opClose()"><div class="sheet-in">
+  <div class="sheet-h"><b>Ordenar partidas</b><button class="b" onclick="opClose()">Listo</button></div>
+  <p class="mut" style="margin:0;font-size:13px">Sube o baja cada partida, o elige directamente en qué posición va. Sale en el papel en este orden.</p>
+  <div id="op-l"></div>
+</div></div>
 <div id="pv" class="hide">
   <div class="pv-top">
     <button class="b" onclick="pvVolver()">← Volver</button>
@@ -513,6 +530,7 @@
     <label><input type="checkbox" id="pvo-cond" onchange="pvOpt('cond',this.checked)">Condiciones</label>
     <label><input type="checkbox" id="pvo-firmas" onchange="pvOpt('firmas',this.checked)">Firmas</label>
     <label><input type="checkbox" id="pvo-resumen" onchange="pvOpt('resumen',this.checked)">Resumen por partidas</label>
+    <button class="b g" id="pvo-ord" onclick="opOpen()" style="padding:8px 12px;font-size:14px">↕ Ordenar partidas</button>
     <select id="pvo-modo" onchange="pvModo(this.value)" aria-label="Cómo se imprime"><option value="detalle">Detallado</option><option value="partidas">Solo el precio de cada partida</option></select>
   </div>
   <div id="pv-sc" class="pv-sc"><div id="pv-wrap"><div id="pv-doc" class="pd"></div></div>
@@ -546,7 +564,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.4.3';
+const APP_VERSION='3.5';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -834,6 +852,7 @@ function renderLines(){
     <div class="pfoot"><div class="ppriv" id="pp${pi}"></div><div class="ptot" id="pt${pi}"></div></div>
   </div>`).join('');
   cur.partidas.forEach((p,pi)=>updPart(pi));
+  document.getElementById('ord-bar').classList.toggle('hide',cur.partidas.length<2);
   totals();
 }
 function updPart(pi){
@@ -894,6 +913,23 @@ function delPart(pi){
   cur.partidas.splice(pi,1);
   if(!cur.partidas.length)cur.partidas.push(newPart());
   persist();renderLines();
+}
+// pantalla para ordenar todas las partidas de un vistazo
+function opOpen(){document.getElementById('op').classList.remove('hide');document.body.style.overflow='hidden';opRender()}
+function opClose(){document.getElementById('op').classList.add('hide');if(pvAbierta()){pvRender()}else{document.body.style.overflow='';renderLines()}}
+function opRender(mov){
+  const P=cur.partidas,n=P.length,ant=ANT(cur);
+  document.getElementById('op-l').innerHTML=P.map((p,i)=>`<div class="op-r${i===mov?' movida':''}" id="opr${i}">
+    <span class="pn">${i+1}</span><div class="op-t"><b>${esc(ptitle(p,i))}</b><small>${eur(partTot(p,ant))}${pmul(p)>1?' · '+fmtQ(pmul(p))+' uds.':''}</small></div>
+    <button class="ib mv" title="Subir partida" onclick="opMove(${i},${i-1})" ${i?'':'disabled'}>↑</button>
+    <button class="ib mv" title="Bajar partida" onclick="opMove(${i},${i+1})" ${i<n-1?'':'disabled'}>↓</button>
+    <select title="Mover a la posición" onchange="opMove(${i},+this.value-1)"><option value="">Mover a…</option>${P.map((_,k)=>k===i?'':`<option value="${k+1}">${k===0?'1 (la primera)':k===n-1?n+' (la última)':k+1}</option>`).join('')}</select>
+  </div>`).join('');
+  if(mov!==undefined){const r=document.getElementById('opr'+mov);if(r){r.scrollIntoView({block:'nearest'});setTimeout(()=>r.classList.remove('movida'),700)}}
+}
+function opMove(i,j){
+  const P=cur.partidas;if(!(j>=0&&j<P.length)||i===j)return;
+  const [x]=P.splice(i,1);P.splice(j,0,x);persist();opRender(j);
 }
 function movePart(pi,d){
   const j=pi+d;if(j<0||j>=cur.partidas.length)return;
@@ -1115,6 +1151,7 @@ function docHtml(b,ed){
   const conTit=ed||parts.length>1||parts.some(o=>o.p.titulo.trim()||pmul(o.p)>1);
   const nro=(o,k)=>ed?o.i+1:k+1;
   const tit=o=>ed?TA('p.'+o.i+'.titulo',o.p.titulo,'Partida '+(o.i+1)+' · escribe el título'):esc(ptitle(o.p,o.i));
+  const pfl=o=>ed&&b.partidas.length>1?`<button type="button" class="ib mv" data-a="pu" data-i="${o.i}" title="Subir partida"${o.i?'':' disabled'}>↑</button><button type="button" class="ib mv" data-a="pdn" data-i="${o.i}" title="Bajar partida"${o.i<b.partidas.length-1?'':' disabled'}>↓</button>`:'';
   const thead=`<thead><tr><th>Descripción</th><th>Ud.</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Dto</th><th class="n">Importe</th>${ed?'<th></th>':''}</tr></thead>`;
   const row=(x,i)=>{const l=x.l,k=i+'.'+x.j;return `<tr${ed&&!hasContent(l)?' class="vacia"':''}>`+
     `<td class="cd" data-l="Descripción">${ed?TA('l.'+k+'.desc',l.desc,'Descripción'):esc(l.desc)}</td>`+
@@ -1129,11 +1166,11 @@ function docHtml(b,ed){
   let cuerpo='';
   if(b.modo==='partidas'&&conTit){
     cuerpo=`<table class="tp" style="margin-top:14px"><thead><tr><th style="width:30px">Nº</th><th>Descripción</th><th class="n">Uds.</th><th class="n">Precio ud.</th><th class="n">Importe</th></tr></thead><tbody>${
-      parts.map((o,k)=>`<tr><td>${nro(o,k)}</td><td class="tpd"><b>${tit(o)}</b><div class="inc">Incluye: ${C('inc.'+o.i,esc(incl(o.p)))}</div>${ed?`<details data-d="${esc(o.p.id)}"${pvOpen.has(o.p.id)?' open':''}><summary>✏️ Líneas de esta partida (no salen en el papel)</summary>${tabla(o)}${botones(o)}</details>`:''}</td><td class="n" data-l="Uds.">${ed?NU('p.'+o.i+'.cant',pmul(o.p),'1'):fmtQ(pmul(o.p))}</td><td class="n" data-l="Precio ud.">${C('pu.'+o.i,eur(partUnit(o.p,ant)))}</td><td class="n" data-l="Importe"><b>${C('pt.'+o.i,eur(partTot(o.p,ant)))}</b></td></tr>`).join('')
+      parts.map((o,k)=>`<tr><td>${nro(o,k)}</td><td class="tpd"><b class="pd-pht">${tit(o)}${pfl(o)}</b><div class="inc">Incluye: ${C('inc.'+o.i,esc(incl(o.p)))}</div>${ed?`<details data-d="${esc(o.p.id)}"${pvOpen.has(o.p.id)?' open':''}><summary>✏️ Líneas de esta partida (no salen en el papel)</summary>${tabla(o)}${botones(o)}</details>`:''}</td><td class="n" data-l="Uds.">${ed?NU('p.'+o.i+'.cant',pmul(o.p),'1'):fmtQ(pmul(o.p))}</td><td class="n" data-l="Precio ud.">${C('pu.'+o.i,eur(partUnit(o.p,ant)))}</td><td class="n" data-l="Importe"><b>${C('pt.'+o.i,eur(partTot(o.p,ant)))}</b></td></tr>`).join('')
     }</tbody></table>`;
   }else if(conTit){
     cuerpo=parts.map((o,k)=>{const i=o.i,m=pmul(o.p);return `<div class="pd-part">
-      <div class="pd-ph"><span class="pd-pht">${nro(o,k)}. ${tit(o)}</span><span>${ed?`<label class="pc">Unidades iguales ${NU('p.'+i+'.cant',m,'1')}</label>`:(m>1?fmtQ(m)+' unidades':'')}</span></div>
+      <div class="pd-ph"><span class="pd-pht">${nro(o,k)}. ${tit(o)}${pfl(o)}</span><span>${ed?`<label class="pc">Unidades iguales ${NU('p.'+i+'.cant',m,'1')}</label>`:(m>1?fmtQ(m)+' unidades':'')}</span></div>
       ${tabla(o)}
       <div class="pd-pt"><span data-s="m.${i}"${vis(m>1)}>Precio por unidad ${C('pu.'+i,eur(partUnit(o.p,ant)))} × ${C('pm.'+i,fmtQ(m))} = </span><span data-h="m.${i}"${vis(!(m>1))}>Total partida: </span><b>${C('pt.'+i,eur(partTot(o.p,ant)))}</b></div>
       ${botones(o)}
@@ -1200,6 +1237,7 @@ function pvRender(){
   d.innerHTML=docHtml(cur,pvEd);
   ['cond','firmas','resumen'].forEach(k=>document.getElementById('pvo-'+k).checked=!!cur.imp[k]);
   document.getElementById('pvo-modo').value=cur.modo;
+  document.getElementById('pvo-ord').classList.toggle('hide',cur.partidas.length<2);
   pvFit();d.querySelectorAll('textarea.e').forEach(grow);pvCalc();pvFit();sc.scrollTop=y;
 }
 function pvFit(){
@@ -1236,6 +1274,7 @@ function pvCalc(){
     const a=bt.dataset.a,i=+bt.dataset.i,j=+bt.dataset.j,P=cur.partidas;let foco=null;
     let mov=null;
     if(a==='dl'){P[i].lines.splice(j,1);if(!P[i].lines.length)P[i].lines.push(newLine())}
+    else if(a==='pu'||a==='pdn'){const k=i+(a==='pu'?-1:1);if(k<0||k>=P.length)return;[P[i],P[k]]=[P[k],P[i]];persist();pvRender();const t=d.querySelector(`[data-p="p.${k}.titulo"]`);if(t){const h=t.closest('.pd-ph')||t.closest('tr');marcaMovida(h);h.scrollIntoView({block:'nearest'})}return}
     else if(a==='mu'||a==='md'){const k=swapLine(P[i],j,a==='mu'?-1:1);if(k<0)return;pvOpen.add(P[i].id);mov=[i,k,a]}
     else if(a==='al'){P[i].lines.push(newLine());pvOpen.add(P[i].id);foco=`[data-p="l.${i}.${P[i].lines.length-1}.desc"]`}
     else if(a==='dp'){if(P[i].lines.some(hasContent)&&!confirm('¿Borrar la partida «'+ptitle(P[i],i)+'» con todas sus líneas?'))return;P.splice(i,1);if(!P.length)P.push(newPart())}
