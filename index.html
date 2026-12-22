@@ -150,6 +150,7 @@
   .sv-imp b{font-size:18px}
   .sv-cobro{display:flex;align-items:center;gap:10px;margin:10px 0 6px;flex-wrap:wrap}
   .sv-cobro select{width:auto;font-weight:700;padding:5px 8px;border-radius:16px}
+  select.est-sel{font-weight:700;border-radius:8px}
   .bar5{height:6px;background:#e5e7eb;border-radius:3px;margin:4px 0}
   .bar5 div{height:6px;background:#15803d;border-radius:3px}
   .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
@@ -377,6 +378,8 @@
   <div class="card">
     <h2>Datos</h2>
     <div class="grid">
+      <div style="grid-column:1/-1"><label>Estado del presupuesto</label><select id="estado" class="est-sel" onchange="setEstadoCur(this.value)"></select>
+        <p class="hint" id="estado-h" style="margin:4px 0 0"></p></div>
       <div><label>Nº presupuesto</label><input id="num" oninput="hd()"></div>
       <div><label>Fecha</label><input id="fecha" type="date" oninput="hd()"></div>
       <div><label>Cliente</label><input id="cliente" oninput="hd()"></div>
@@ -608,7 +611,7 @@
 
 <script>
 const KEY='presupuesto_rapido_v1';     // NO cambiar: aquí están los datos guardados
-const APP_VERSION='3.7.1';
+const APP_VERSION='3.8';
 const DATA_VERSION=4;
 
 function fmtNum(n,dec){
@@ -782,6 +785,7 @@ function tab(t){
 /* ---------- cabecera ---------- */
 function setHead(){
   ['num','fecha','cliente','tel','email','dircli','obra','notas','iva','dto','modo'].forEach(k=>document.getElementById(k).value=cur[k]??'');
+  pintaEstado();
 }
 function hd(){
   ['num','fecha','cliente','tel','email','dircli','obra','notas','modo'].forEach(k=>cur[k]=document.getElementById(k).value);
@@ -1105,7 +1109,17 @@ function toggleDet(i){
   const el=document.getElementById('det'+i);if(el){el.classList.toggle('hide',!openDet.has(i));if(openDet.has(i))el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
 function rr(){if(!document.getElementById('s-din').classList.contains('hide'))renderDin();else renderSav()}
-function setEstado(i,v){const s=S.saved[i],antes=s.estado;s.estado=v;persist();rr();if(ACTIVOS.includes(v)&&!ACTIVOS.includes(antes))toast('✔ '+v+(s.plan.length?'':' · elige su plan de pagos en «Dinero»'))}
+function pintaEstado(){
+  const el=document.getElementById('estado');if(!el)return;const e=cur.estado||'Pendiente',[bg,fg]=ECOL[e]||ECOL.Pendiente;
+  el.innerHTML=ESTADOS.map(x=>`<option${x===e?' selected':''}>${x}</option>`).join('');el.style.background=bg;el.style.color=fg;
+  document.getElementById('estado-h').textContent=ACTIVOS.includes(e)?'✔ Cuenta en el dinero: ventas, cobros y lo que falta por cobrar.':e==='Rechazado'?'No cuenta en ninguna suma.':'Aún no aceptado: no se suma a las ventas ni a lo que falta por cobrar.';
+}
+function setEstadoCur(v){
+  const antes=cur.estado;cur.estado=v;const k=S.saved.findIndex(x=>x.id===cur.id);if(k>=0)S.saved[k].estado=v;
+  persist();pintaEstado();
+  if(ACTIVOS.includes(v)&&!ACTIVOS.includes(antes))toast('✔ '+v+(k>=0?(cur.plan&&cur.plan.length?'':' · elige su plan de pagos en «Dinero»'):' · se aplicará al guardarlo'));
+}
+function setEstado(i,v){const s=S.saved[i],antes=s.estado;s.estado=v;if(cur.id===s.id){cur.estado=v;pintaEstado()}persist();rr();if(ACTIVOS.includes(v)&&!ACTIVOS.includes(antes))toast('✔ '+v+(s.plan.length?'':' · elige su plan de pagos en «Dinero»'))}
 function addPagoSav(i,c){S.saved[i].pagos.push({id:uid(),fecha:hoy(),concepto:c,importe:0,forma:''});persist();openDet.add(i);rr()}
 function updPagoSav(i,j,k,v){S.saved[i].pagos[j][k]=k==='importe'?num(v):v;persist();rr()}
 function delPagoSav(i,j){S.saved[i].pagos.splice(j,1);persist();rr()}
@@ -1122,27 +1136,32 @@ function renderSav(){
   document.getElementById('sav-empty').classList.toggle('hide',S.saved.length>0);
   const st={};idx.forEach(i=>st[i]=statsOf(S.saved[i]));
   const T={base:0,cs:0,cn:0,pag:0,pen:0,baseR:0,nR:0,gasR:0};
-  idx.forEach(i=>{
+  // solo se suma lo aceptado (Aceptado, En obra, Terminado); si filtras por un estado, se suma ese estado
+  const cuenta=f?(f==='Rechazado'?[]:idx):idx.filter(i=>ACTIVOS.includes(S.saved[i].estado));
+  const sinAc=f?[]:idx.filter(i=>(S.saved[i].estado||'Pendiente')==='Pendiente'),baseSA=sinAc.reduce((a,i)=>a+st[i].base,0);
+  cuenta.forEach(i=>{
     const x=st[i];T.base+=x.base;T.cs+=x.cs;T.cn+=x.cn;T.pag+=x.pag;if(x.nG){T.nR++;T.baseR+=x.base;T.gasR+=x.gas;}
-    if(S.saved[i].estado!=='Rechazado')T.pen+=Math.max(x.tot-x.pag,0);
+    T.pen+=Math.max(x.tot-x.pag,0);
   });
   const card=(t,v,sub)=>`<div style="background:#f9f8f5;border:1px solid var(--line);border-radius:8px;padding:10px"><div class="mut" style="font-size:12px">${t}</div><div style="font-size:18px;font-weight:800">${v}</div>${sub?`<div class="mut" style="font-size:12px">${sub}</div>`:''}</div>`;
   const dC=T.cn-T.cs;
   document.getElementById('sav-sum').innerHTML=idx.length?
-    card('Venta total (sin IVA)',eur(T.base),idx.length+' presupuesto(s)')+
+    (f==='Rechazado'?card('Rechazados',idx.length+'','No cuentan en ninguna suma'):
+    card(f==='Pendiente'?'Presupuestado sin aceptar (sin IVA)':'Venta aceptada (sin IVA)',eur(T.base),cuenta.length+' presupuesto(s)'+(f?'':' aceptados'))+
+    (f?'':card('Pendiente de aceptar',`<span class="mut">${eur(baseSA)}</span>`,sinAc.length+' presupuesto(s) · no se suma'))+
     card('Cobrado',`<span style="color:#15803d">${eur(T.pag)}</span>`,'Adelantos y pagos recibidos')+
-    card('Falta por cobrar',`<span style="color:#b45309">${eur(T.pen)}</span>`,'Con IVA, sin contar rechazados')+
-    card('Coste guardado',eur(T.cs),'Margen '+pc(mg(T.base,T.cs)))+
-    card('Coste actual',eur(T.cn),'Margen '+pc(mg(T.base,T.cn)))+
-    card('Beneficio real',T.nR?`<span style="color:${T.baseR-T.gasR>=0?'#15803d':'#b91c1c'}">${eur(T.baseR-T.gasR)}</span>`:'—',T.nR?'Margen '+pc(mg(T.baseR,T.gasR))+' · en '+T.nR+' con gastos anotados':'Anota gastos reales para verlo')+
-    card('Variación de coste',`<span style="color:${dcol(dC)}">${dC>0?'+':''}${eur(dC)}</span>`,'Beneficio '+(dC>0?'baja':'sube')+' '+eur(Math.abs(dC))):'';
+    (f==='Pendiente'?'':card('Falta por cobrar',`<span style="color:#b45309">${eur(T.pen)}</span>`,'Con IVA, solo aceptados'))+
+    card('Coste al presupuestar',eur(T.cs),'Lo que costaban los materiales ese día · margen '+pc(mg(T.base,T.cs)))+
+    card('Coste con precios de hoy',eur(T.cn),'Según tu catálogo actual · margen '+pc(mg(T.base,T.cn)))+
+    card('Beneficio real (gastos anotados)',T.nR?`<span style="color:${T.baseR-T.gasR>=0?'#15803d':'#b91c1c'}">${eur(T.baseR-T.gasR)}</span>`:'—',T.nR?'Margen '+pc(mg(T.baseR,T.gasR))+' · en '+T.nR+' con gastos anotados':'Anota gastos reales para verlo')+
+    card(Math.abs(dC)<0.005?'Precio de los materiales':dC>0?'Han subido los materiales':'Han bajado los materiales',`<span style="color:${dcol(dC)}">${dC>0?'+':''}${eur(dC)}</span>`,Math.abs(dC)<0.005?'Igual que cuando presupuestaste':'Desde que presupuestaste: ganas '+eur(Math.abs(dC))+(dC>0?' menos':' más'))):'';
   document.getElementById('sav').innerHTML=idx.map(i=>{
     const s=S.saved[i],x=st[i],dc=x.cn-x.cs;
     const [bg,fg]=ECOL[s.estado]||ECOL.Pendiente;
     const pend=x.tot-x.pag,pct=x.tot>0?Math.min(100,x.pag/x.tot*100):0;
     const warn=x.sin?`<div style="color:#b45309;font-size:12px">⚠ ${x.sin} línea(s) sin coste</div>`:'';
     const parts=s.partidas.length>1?`<div class="mut" style="font-size:12px">${s.partidas.length} partidas: ${s.partidas.map((p,pi)=>esc(ptitle(p,pi))+(pmul(p)>1?' ×'+fmtQ(pmul(p)):'')).join(' · ')}</div>`:'';
-    const cobroTxt=s.estado==='Rechazado'?'<span class="mut" style="font-size:13px">Rechazado</span>':(pend>0.005?`<b style="color:#b45309;font-size:14px">Falta ${eur(pend)}</b>`:(x.tot>0?'<b style="color:#15803d;font-size:14px">✔ Cobrado del todo</b>':''));
+    const cobroTxt=s.estado==='Rechazado'?'<span class="mut" style="font-size:13px">Rechazado</span>':(s.estado==='Pendiente'||!s.estado?'<span class="mut" style="font-size:13px">Sin aceptar · no se suma</span>':pend>0.005?`<b style="color:#b45309;font-size:14px">Falta ${eur(pend)}</b>`:(x.tot>0?'<b style="color:#15803d;font-size:14px">✔ Cobrado del todo</b>':''));
     const detRows=x.det.map(d=>{
       const name=(d.pt?`<span class="mut">${esc(d.pt)} · </span>`:'')+(esc(d.l.desc)||'(sin nombre)');
       if(d.sv===null)return `<tr><td>${name}</td><td class="n">${fmtQ(d.q)}</td><td class="n mut" colspan="3">sin coste puesto</td><td class="n">${eur(d.v)}</td><td class="n">—</td></tr>`;
